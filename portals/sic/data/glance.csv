@@ -1,6 +1,6 @@
 video,name,waiting_on,waiting_for,script,visuals,vo,end_cards,sound_design,status,first_invoice,second_invoice,final_invoice,notes,target_date,share_link,share_label
-1,Grooming,client,Music selection and final approval,approved,approved,approved,awaiting review,awaiting review,Final review,paid,sent,not sent,[x] Slow pacing on front end|[x] Increase pace on character switch|[x] End card new draft|[x] Final polish,Dec 4,https://vimeo.com/1211792420/80423e1174?share=copy&fl=sv&fe=ci,Near final version ready to share
-2,Boundary Transgressions,client,,approved,awaiting review,approved,awaiting review,not started,In progress,paid,sent,not sent,[x] Need new VO|[x] End card new draft|Final polish,Dec 15
-3,Sexual Maltreatment,client,,approved,awaiting review,approved,awaiting review,not started,In progress,paid,not sent,not sent,[x] Need new VO|[x] End card new draft|Final polish,Dec 22
-4,Psychological Maltreatment,client,,approved,awaiting review,approved,awaiting review,not started,In progress,paid,not sent,not sent,[x] Need new VO|[x] End card new draft|Final polish,Jan 10
+1,Grooming,client|client,Music selection|Final approval,approved,approved,approved,approved,awaiting client approval,Final review,paid,sent,not sent,[x] Slow pacing on front end|[x] Increase pace on character switch|[x] End card new draft|[x] Final polish,Dec 4,https://vimeo.com/1211792420/80423e1174?share=copy&fl=sv&fe=ci,Near final version ready to share
+2,Boundary Transgressions,client,,approved,awaiting review,approved,approved,not started,In progress,paid,sent,not sent,[x] Need new VO|[x] End card new draft|Final polish,Dec 15
+3,Sexual Maltreatment,client,,approved,awaiting review,approved,approved,not started,In progress,paid,not sent,not sent,[x] Need new VO|[x] End card new draft|Final polish,Dec 22
+4,Psychological Maltreatment,client,,approved,awaiting review,approved,approved,not started,In progress,paid,not sent,not sent,[x] Need new VO|[x] End card new draft|Final polish,Jan 10
 5,Power Imbalances,,,awaiting review,awaiting review,not started,not started,not started,Awaiting review,paid,not sent,not sent,End card new draft|Final polish,Jan 25

@@ -75,8 +75,8 @@
   .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
   .not-started, .not-sent  { background: var(--gray); color: #7d8d96; }
   .in-progress             { background: var(--orange-tint); color: #d9552a; }
-  .awaiting-review         { background: #bcdcec; color: #096f9c; }
-  .awaiting-review::before { width: 10px; height: 2px; border-radius: 2px; background: currentColor; }
+  .awaiting-review, .awaiting-client-approval { background: #bcdcec; color: #096f9c; }
+  .awaiting-review::before, .awaiting-client-approval::before { width: 10px; height: 2px; border-radius: 2px; background: currentColor; }
   .approved                { background: #fff; color: #096f9c; box-shadow: inset 0 0 0 2px #096f9c; }
   .paid                    { background: #096f9c; color: #fff; }
   .home-stretch            { background: #d9552a; color: #fff; }
@@ -168,8 +168,10 @@
    Punch list: start an item with [x] to check it off.
    Share banner: green bar at the very top for any video with a share_link; clear the cell to hide it.
    share_label sets the banner wording (e.g. "Near final version ready to share"); blank shows "Ready to share".
-   Status "Final review": light green pill. */
-var STAGE={"not started":"Not started","in progress":"In progress","awaiting review":"Awaiting review","approved":"Approved"};
+   Status "Final review": light green pill.
+   Production "awaiting client approval": same pill as "awaiting review" but adds no automatic client to-do
+   (list the client's to-dos yourself in waiting_for). */
+var STAGE={"not started":"Not started","in progress":"In progress","awaiting review":"Awaiting review","awaiting client approval":"Awaiting client approval","approved":"Approved"};
 var INV={"not sent":"Not sent","sent":"Sent","paid":"Paid"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function slug(v){return String(v||"").trim().toLowerCase().replace(/\s+/g,"-")}
@@ -188,9 +190,9 @@ function waits(v){var o={"blue-seat":[],"client":[]},F=String(v.waiting_for||"")
   m.forEach(function(w,i){var x=(F[i]||"").trim();if(x)o[w].push(x)});
   STEPS.forEach(function(s){var st=slug(v[s[0]]),cap=s[1].charAt(0).toUpperCase()+s[1].slice(1);
     if(st==="in-progress")o["blue-seat"].push(cap);
-    if(st==="awaiting-review")o["client"].push("Review "+s[1])});
+    if(st==="awaiting-review")o["client"].push("Approve "+s[1])});
   ["blue-seat","client"].forEach(function(w){var seen={};o[w]=o[w].filter(function(x){var k=x.toLowerCase();if(seen[k])return false;seen[k]=1;return true})});
-  o.who=m.slice();["blue-seat","client"].forEach(function(w){if(o[w].length&&o.who.indexOf(w)<0)o.who.push(w)});
+  o.who=m.filter(function(w,i){return m.indexOf(w)===i});["blue-seat","client"].forEach(function(w){if(o[w].length&&o.who.indexOf(w)<0)o.who.push(w)});
   return o}
 function whoList(v){return waits(v).who}
 function waitChip(v){var o=waits(v);
