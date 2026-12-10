@@ -254,68 +254,18 @@ function buildCoursePage(detail, catalog, relatedMap, videosByCourse) {
 }
 
 // ── HOMEPAGE ───────────────────────────────────────────────────────────────────
-function buildHomepage(testimonials, courses, featuredData, homepageDemosData) {
-  const testimonialsHTML = testimonials.map(t => `
-        <div class="testimonial-card">
-          <div class="testimonial-body">"${t.quote}"</div>
-          <div class="testimonial-footer">
-            <div class="testimonial-avatar">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-            </div>
-            <div class="testimonial-attr">
-              <strong>${t.name}</strong><br>${t.title}, ${t.org}
-            </div>
-          </div>
-        </div>`).join('\n');
-
-  // Build featured course cards for homepage
-  const catalogById = {};
-  courses.forEach(c => {
-    catalogById[c.id] = Object.assign({}, c, {
-      thumb: c.thumb ? '/assets/images/courses/' + c.thumb : '',
-      thumbGif: c.thumbGif ? '/assets/images/courses/' + c.thumbGif : '',
-    });
-  });
-  const featuredSlots = (featuredData || [])
-    .filter(f => f.courseId && f.courseId.trim() && f.vimeoId && f.vimeoId.trim())
-    .sort((a, b) => parseInt(a.slot) - parseInt(b.slot))
-    .slice(0, 3);
-  const featuredCardsHTML = featuredSlots.map(f => {
-    const c = catalogById[f.courseId.trim()];
-    if (!c) return '';
-    const eyebrow = (f.eyebrow || '').trim() || '★ Featured';
-    const hash = (f.vimeoHash || '').trim();
-    const safeTitle = c.title.replace(/'/g, "\\'");
-    const gifAttrs = c.thumbGif
-      ? ` onmouseenter="this.src='${c.thumbGif}'" onmouseleave="this.src='${c.thumb}'"`
-      : '';
-    return [
-      `<div class="featured-card" onclick="openHomepageTrailer('${f.vimeoId.trim()}','${hash}','${safeTitle}','${c.href}')">`,
-      '  <div class="featured-card-thumb">',
-      `    <img src="${c.thumb}" alt="${c.title}"${gifAttrs}>`,
-      '    <div class="featured-card-play"></div>',
-      '  </div>',
-      '  <div class="featured-card-info">',
-      '    <div class="featured-card-text">',
-      '      <div class="featured-card-eyebrow">' + eyebrow + '</div>',
-      '      <div class="featured-card-title">' + c.title + '</div>',
-      '    </div>',
-      '    <button class="featured-card-btn">▶ Watch Trailer</button>',
-      '  </div>',
-      '</div>',
-    ].join('\n');
-  }).join('\n');
-
-  // Homepage demo modal — sourced from homepage-demos.csv (curated subset)
-  const demosJS = (homepageDemosData || [])
-    .filter(d => d.vimeoId && d.vimeoId.trim() && d.hash && d.hash.trim())
-    .map(d => `  { vimeoId: '${d.vimeoId.trim()}', hash: '${d.hash.trim()}', tag: '${(d.tag||'').trim().replace(/'/g,"\\'")}', title: '${(d.title||'').trim().replace(/'/g,"\\'")}' }`)
-    .join(',\n');
-
-  const output = readTemplate('index.html')
-    .replace('<!-- __TESTIMONIALS__ -->', testimonialsHTML)
-    .replace('<!-- __FEATURED_COURSES__ -->', featuredCardsHTML)
-    .replace('/* __HOMEPAGE_DEMOS__ */', demosJS);
+// The homepage copy lives in templates/index.html. Only the Threat Assessment
+// lesson list comes from data, so it always matches the course page.
+function buildHomepage(details) {
+  const ta = (details || []).find(d => d.id === 'ta-he') || (details || []).find(d => d.id === 'ta') || {};
+  const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const lessons = [];
+  for (let i = 1; i <= 20; i++) {
+    const t = (ta[`L${i}_title`] || '').trim();
+    if (!t) break;
+    lessons.push(`        <li>${escHtml(t.replace(/\(TM\)/g, '™'))}</li>`);
+  }
+  const output = readTemplate('index.html').replace('<!-- __TA_LESSONS__ -->', lessons.join('\n'));
   write(path.join(DIST, 'index.html'), output);
 }
 
@@ -381,7 +331,6 @@ fs.readdirSync(DIST).forEach(file => {
 });
 
 const catalog       = readCSV(path.join(__dirname, 'data', 'catalog.csv'));
-const testimonials  = readCSV(path.join(__dirname, 'data', 'testimonials.csv'));
 const catalogOrder = readCSV(path.join(__dirname, 'data', 'catalog-order.csv'));
 const featuredCSV  = readCSV(path.join(__dirname, 'data', 'featured-courses.csv'));
 const relatedCSV   = readCSV(path.join(__dirname, 'data', 'related-courses.csv'));
@@ -391,7 +340,7 @@ const demoVideos     = readCSV(path.join(__dirname, 'data', 'demo-videos.csv'));
 const homepageDemos  = readCSV(path.join(__dirname, 'data', 'homepage-demos.csv'));
 
 console.log('Building homepage...');
-if (testimonials.length) buildHomepage(testimonials, catalog, featuredCSV, homepageDemos);
+buildHomepage(details);
 
 console.log('\nBuilding course pages...');
 const relatedMap = {};
