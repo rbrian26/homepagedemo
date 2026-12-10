@@ -133,7 +133,7 @@
       display: flex; align-items: center; justify-content: center;
       border-right: 1.5px solid rgba(9,111,156,0.08);
     }
-    .award-card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s, box-shadow 0.2s; }
+    .award-card-img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.2s, box-shadow 0.2s; }
     .award-card-img-wrap a { display: block; width: 100%; height: 100%; }
     .award-card-img-wrap a:hover img { transform: scale(1.06); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
     .award-card-img-placeholder {
@@ -264,7 +264,7 @@
       <h2 class="section-title">Rachel Brian</h2>
       <p>Rachel Brian is the founder and principal animator of Blue Seat Studios. She's a former educator who taught biology, physiology, and math at both the high school and college level, with a background in biology and educational psychology.</p>
       <p>She started Blue Seat Studios to make complex topics clearer, more human, and easier to engage with. The goal is simple: create training people will actually pay attention to — using humor, strong storytelling, and thoughtful design.</p>
-      <p>Rachel is also the author of <em>Consent (For Kids!)</em> (Kirkus starred), <em>The Worry (Less) Book</em>, <em>(Be Smart About) Screen Time</em>, and <em>ADHD!</em>, as well as the forthcoming <em>Bounce-Back Book</em>, all published by Hachette / Little, Brown for Young Readers.</p>
+      <p>Rachel is also the author of <em>Consent (For Kids!)</em> (Kirkus starred), <em>The Worry (Less) Book</em>, <em>(Be Smart About) Screen Time</em>, and <em>ADHD!</em>, as well as the forthcoming <em>Bounce-Back Book</em>, all published by Hachette / Little, Brown for Young Readers. See all of Rachel’s books at <a href="https://rachelannbrian.com" target="_blank" rel="noopener noreferrer">rachelannbrian.com</a>.</p>
       <p>Blue Seat Studios works with a team of experienced animators, illustrators, and voice talent to create content that's thoughtful, well-crafted, and built to connect.</p>
     </div><!-- /.rachel-bio -->
   </div><!-- /.rachel-inner -->
@@ -276,6 +276,35 @@
     <div class="section-label">Recognition</div>
     <h2 class="section-title">Awards & Honors</h2>
     <div class="awards-grid">
+      <div class="award-card">
+        <div class="award-card-img-wrap" style="display:flex; align-items:center; justify-content:center; background: rgba(9,111,156,0.06); border-right: 1.5px solid rgba(9,111,156,0.08); width:110px; flex-shrink:0;">
+          <svg viewBox="0 0 64 72" fill="#f97c53" xmlns="http://www.w3.org/2000/svg" width="52" height="52">
+            <path d="M46 4H18v2H8v16c0 6.6 4.8 12.1 11.1 13.2C21.3 41.3 26.2 46 32 46s10.7-4.7 12.9-10.8C51.2 34.1 56 28.6 56 22V6H46V4zM12 22V10h6v16.8C14.7 25.8 12 24.1 12 22zm40 0c0 2.1-2.7 3.8-6 4.8V10h6v12z"/>
+            <rect x="28" y="46" width="8" height="10" rx="1"/>
+            <rect x="18" y="56" width="28" height="6" rx="3"/>
+          </svg>
+        </div>
+        <div class="award-card-body">
+          <div>
+            <h3>Child Mind Institute — <em>ADHD!</em></h3>
+            <p>Named one of the Best Kids’ Books About Mental Health of 2026.</p>
+          </div>
+        </div>
+      </div>
+      <div class="award-card">
+        <div class="award-card-img-wrap">
+          <img src="/assets/images/books/adhd.jpg" alt="ADHD! by Rachel Brian">
+        </div>
+        <div class="award-card-body">
+          <div class="star-icon">
+            <svg viewBox="0 0 24 24" fill="white" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <h3>Kirkus Starred Review — <em>ADHD!</em></h3>
+            <p>A starred review from Kirkus Reviews.</p>
+          </div>
+        </div>
+      </div>
       <div class="award-card">
         <div class="award-card-img-wrap" style="display:flex; align-items:center; justify-content:center; background: rgba(9,111,156,0.06); border-right: 1.5px solid rgba(9,111,156,0.08); width:110px; flex-shrink:0;">
           <svg viewBox="0 0 64 72" fill="#f97c53" xmlns="http://www.w3.org/2000/svg" width="52" height="52">
@@ -359,13 +388,6 @@
         </div>
       </div>
       <div class="client-card">
-        <div class="client-logo-sq"><img src="/assets/images/logos/harvard_logo.png" alt="Harvard University"></div>
-        <div class="client-card-text">
-          <div class="client-card-name">Harvard University</div>
-          <div class="client-card-desc">Travel safety, sexual health, bystander intervention</div>
-        </div>
-      </div>
-      <div class="client-card">
         <div class="client-logo-sq"><img src="/assets/images/logos/ai_logo.jpg" alt="Amnesty International"></div>
         <div class="client-card-text">
           <div class="client-card-name">Amnesty International</div>
@@ -387,31 +409,10 @@
         </div>
       </div>
       <div class="client-card">
-        <div class="client-logo-sq"><img src="/assets/images/logos/nt_logo.png" alt="Northern Trust"></div>
-        <div class="client-card-text">
-          <div class="client-card-name">Northern Trust</div>
-          <div class="client-card-desc">Cybersecurity training series</div>
-        </div>
-      </div>
-      <div class="client-card">
         <div class="client-logo-sq"><img src="/assets/images/logos/tu_logo.jpg" alt="Time's Up! Legal Defense Fund"></div>
         <div class="client-card-text">
           <div class="client-card-name">Time's Up! Legal Defense Fund</div>
           <div class="client-card-desc">Sexual harassment at work</div>
-        </div>
-      </div>
-      <div class="client-card">
-        <div class="client-logo-sq"><img src="/assets/images/logos/mlb_logo.png" alt="Major League Baseball"></div>
-        <div class="client-card-text">
-          <div class="client-card-name">Major League Baseball</div>
-          <div class="client-card-desc">Anti-harassment (via Futures Without Violence)</div>
-        </div>
-      </div>
-      <div class="client-card">
-        <div class="client-logo-sq"><img src="/assets/images/logos/nbc_logo.jpg" alt="NBC Universal"></div>
-        <div class="client-card-text">
-          <div class="client-card-name">NBC Universal</div>
-          <div class="client-card-desc">Anti-workplace harassment (internal training)</div>
         </div>
       </div>
       <div class="client-card">
