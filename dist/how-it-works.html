@@ -24,7 +24,7 @@
     }
 
     html { scroll-behavior: smooth; }
-    body { font-family: 'Quicksand', sans-serif; background: var(--white); color: var(--text); overflow-x: hidden; padding-top: 78px; }
+    body { font-family: 'Quicksand', sans-serif; background: var(--white); color: var(--text); overflow-x: hidden; }
 
     /* ── NAV ── */
     nav {
@@ -84,7 +84,7 @@
     /* ── COLUMNS WRAPPER ── */
     .columns-section { background: var(--blue-pale); padding: 4rem 3rem 5rem; }
     .columns-inner { max-width: 1200px; margin: 0 auto; }
-    .columns-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; align-items: start; }
+    .columns-grid { display: grid; grid-template-columns: minmax(0, 560px); justify-content: center; gap: 0; align-items: start; }
 
     /* ── OR DIVIDER ── */
     .col-divider {
@@ -96,7 +96,7 @@
       background: var(--orange);
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 6px 20px rgba(249,124,83,0.4);
-      position: sticky; top: 100px;
+      position: sticky; top: calc(var(--bss-nav-h, 80px) + 20px);
     }
     .or-circle span { font-size: 1.1rem; font-weight: 900; color: #fff; letter-spacing: -0.03em; }
 
@@ -199,48 +199,32 @@
       footer { flex-direction: column; text-align: center; }
     }
   </style>
+  <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
 
 <!-- ══ NAV ══ -->
-<nav>
-  <div class="nav-logo">
-    <a href="/"><img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" /></a>
-  </div>
-  <div class="nav-right">
-    <ul class="nav-links">
-      <li><a href="/catalog.html">Catalog</a></li>
-      <li><a href="/workplace.html">Workplace</a></li>
-      <li><a href="/highered.html">Higher Ed</a></li>
-      <li><a href="/k12.html">K–12</a></li>
-      <li><a href="/about-us.html">About Us</a></li>
-      <li><a href="/contact.html">Contact Us</a></li>
-      <li><a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" class="nav-cta">Book a Call</a></li>
-    </ul>
-    <button class="nav-hamburger" onclick="document.getElementById('hiw-mobile-menu').classList.add('open')" aria-label="Open menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</nav>
-
-<!-- MOBILE MENU -->
-<div class="nav-mobile-menu" id="hiw-mobile-menu">
-  <button class="nav-mobile-close" onclick="document.getElementById('hiw-mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
-  <a href="/catalog.html">Catalog</a>
-  <a href="/workplace.html">Workplace</a>
-  <a href="/highered.html">Higher Ed</a>
-  <a href="/k12.html">K–12</a>
-  <a href="/about-us.html">About Us</a>
-  <a href="/contact.html">Contact Us</a>
-  <a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" style="color: var(--orange);">Book a Call</a>
-</div>
+<header class="bss-header">
+  <nav class="bss-nav" id="main-nav" aria-label="Main">
+    <a class="bss-nav__logo" href="/" aria-label="Blue Seat Studios home">
+      <img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" width="77" height="52">
+    </a>
+    <div class="bss-nav__links">
+      <a href="/catalog">Courses</a>
+      <a href="/#culture-builder">Culture Builder</a>
+      <a href="/about-us">About</a>
+      <a href="/contact">Contact</a>
+    </div>
+    <a class="bss-btn bss-btn--primary bss-nav__cta" href="/#get-preview">Get a Preview</a>
+  </nav>
+</header>
 
 <!-- ══ HERO ══ -->
 <div class="hero">
   <div class="hero-inner">
-    <div class="hero-eyebrow">Flexible Deployment</div>
-    <h1>Two Ways to Deploy —<br><span>You Choose.</span></h1>
-    <p class="hero-sub">Whether you want us to handle everything or plug into your existing LMS — the same great training, deployed your way.</p>
+    <div class="hero-eyebrow">How It Works</div>
+    <h1>SCORM-ready for<br><span>any LMS.</span></h1>
+    <p class="hero-sub">Every course comes as a SCORM package. Upload it to your LMS, assign it like any other training, and track completion in the system you already use.</p>
   </div>
 </div>
 
@@ -249,101 +233,16 @@
   <div class="columns-inner">
     <div class="columns-grid">
 
-      <!-- ── WE HOST IT ── -->
-      <div class="col">
-        <!-- Image card -->
-        <div class="img-card">
-          <img src="/assets/images/ui/we_host.png" alt="We Host It"
-               onmouseenter="this.src='/assets/images/ui/we_host.gif'"
-               onmouseleave="this.src='/assets/images/ui/we_host.png'">
-          <div class="img-card-header">
-            <div class="img-card-badge">Fully Managed</div>
-            <h2>We Host It</h2>
-          </div>
-        </div>
-
-        <!-- Steps -->
-        <div class="steps-card">
-          <div class="steps-label">How it works</div>
-          <div class="steps-list">
-            <div class="step-row">
-              <div class="step-num">1</div>
-              <div class="step-text"><h3>Purchase your license</h3><p>Based on your organization size. No per-user setup.</p></div>
-            </div>
-            <div class="step-row">
-              <div class="step-num">2</div>
-              <div class="step-text"><h3>We give you admin access to your training portal</h3><p>A dashboard to manage users and track progress.</p></div>
-            </div>
-            <div class="step-row">
-              <div class="step-num">3</div>
-              <div class="step-text"><h3>You invite your team</h3><p>Upload a list or send email invites.</p></div>
-            </div>
-            <div class="step-row">
-              <div class="step-num">4</div>
-              <div class="step-text"><h3>Your team completes the training</h3><p>Videos, quizzes, and progression all in one place.</p></div>
-            </div>
-            <div class="step-row">
-              <div class="step-num">5</div>
-              <div class="step-text"><h3>Track completion anytime</h3><p>See who's started, who's finished, and overall progress.</p></div>
-            </div>
-            <div class="step-row">
-              <div class="step-num">6</div>
-              <div class="step-text"><h3>Certificates are issued automatically</h3><p>Yay, certificates!</p></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- What you handle -->
-        <div class="resp-card you">
-          <div class="resp-label">What you handle</div>
-          <div class="resp-list">
-            <div class="resp-item">
-              <div class="star-bullet"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-              Inviting your team
-            </div>
-            <div class="resp-item">
-              <div class="star-bullet"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-              Checking your team's progress
-            </div>
-          </div>
-        </div>
-
-        <!-- What we handle -->
-        <div class="resp-card us">
-          <div class="resp-label">What we handle</div>
-          <div class="resp-list">
-            <div class="resp-item">
-              <div class="star-bullet"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-              Platform setup and hosting
-            </div>
-            <div class="resp-item">
-              <div class="star-bullet"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-              Certificates
-            </div>
-          </div>
-        </div>
-
-        <!-- Tagline -->
-        <div class="tagline-card">
-          <p>No setup. <span>No LMS required.</span> Fast to launch.</p>
-        </div>
-      </div>
-
-      <!-- ── OR DIVIDER ── -->
-      <div class="col-divider">
-        <div class="or-circle"><span>OR</span></div>
-      </div>
-
       <!-- ── YOU HOST IT ── -->
-      <div class="col" id="you-host">
+      <div class="col" id="scorm">
         <!-- Image card -->
         <div class="img-card">
-          <img src="/assets/images/ui/you_host.png" alt="You Host It"
+          <img src="/assets/images/ui/you_host.png" alt=""
                onmouseenter="this.src='/assets/images/ui/you_host.gif'"
                onmouseleave="this.src='/assets/images/ui/you_host.png'">
           <div class="img-card-header">
-            <div class="img-card-badge">SCORM Compatible</div>
-            <h2>You Host It</h2>
+            <div class="img-card-badge">SCORM-ready</div>
+            <h2>Your LMS, our courses</h2>
           </div>
         </div>
 
@@ -428,26 +327,29 @@
 <div class="cta-strip">
   <div class="cta-strip-inner">
     <h2>Ready to get started?</h2>
-    <p>Both options deploy the same day you purchase. We'll help you choose the right fit for your team.</p>
+    <p>Courses deploy the same day you purchase. We'll help you get set up in your LMS.</p>
     <div class="cta-buttons">
-      <a href="/request-a-quote.html" class="btn-orange">Get Pricing</a>
+      <a href="/#get-preview" class="btn-orange">Get a Preview</a>
       <a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" class="btn-ghost-light">Book a Call</a>
     </div>
   </div>
 </div>
 
 <!-- ══ FOOTER ══ -->
-<footer>
-  <div class="footer-logo">
-    <img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" />
+<footer class="bss-footer">
+  <div class="bss-footer__inner">
+    <a class="bss-footer__logo" href="/" aria-label="Blue Seat Studios home">
+      <img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" width="66" height="44">
+    </a>
+    <div class="bss-footer__links">
+      <a href="/catalog">Courses</a>
+      <a href="/#culture-builder">Culture Builder</a>
+      <a href="/about-us">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+    </div>
+    <span class="bss-footer__copy">© 2026 Blue Seat Studios</span>
   </div>
-  <ul class="footer-links">
-    <li><a href="/workplace.html">Workplace</a></li>
-    <li><a href="/highered.html">Higher Ed</a></li>
-    <li><a href="/k12.html">K–12</a></li>
-    <li><a href="/contact.html">Contact</a></li>
-  </ul>
-  <div>© 2025 Blue Seat Studios. All rights reserved.</div>
 </footer>
 
 </body>

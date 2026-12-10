@@ -2,10 +2,14 @@
  * Blue Seat Studios — Site Builder
  *
  * Reads:
- *   data/catalog.csv         → catalog.html, coming-soon-[id].html, preorder.html
- *   data/course-detail.csv   → course-[id].html
+ *   data/catalog.csv         → catalog.html (courses with active=false are hidden)
+ *   data/course-detail.csv   → course-[id].html (rows with status=hidden are skipped)
  *   data/demo-pages.csv      → demo-[id].html (hero content)
  *   data/demo-videos.csv     → demo-[id].html (video clips)
+ *
+ *   partials/*.html          → shared nav, footer and SCORM block, swapped in for
+ *                              <!-- @nav -->, <!-- @footer -->, <!-- @scorm --> markers
+ *   _redirects               → copied to dist/ (old and hidden-course URLs)
  *
  * Usage:  node build.js
  * Setup:  npm install papaparse  (one time)
@@ -22,6 +26,7 @@ function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   fs.readdirSync(src).forEach(file => {
     const s = path.join(src, file), d = path.join(dest, file);
+    if (file.endsWith('.zip') || file === '.DS_Store') return;   // don't ship source archives
     fs.statSync(s).isDirectory() ? copyDir(s, d) : fs.copyFileSync(s, d);
   });
 }
@@ -33,8 +38,25 @@ function readCSV(filePath) {
 function readTemplate(name) {
   return fs.readFileSync(path.join(__dirname, 'templates', name), 'utf8');
 }
+// ── SHARED PARTIALS ───────────────────────────────────────────────────────────
+// Every page gets the same nav, footer and SCORM block from partials/, plus the
+// shared stylesheet, linked last in <head> so it wins over older page styles.
+const PARTIALS = {};
+['nav', 'footer', 'scorm'].forEach(name => {
+  PARTIALS[name] = fs.readFileSync(path.join(__dirname, 'partials', name + '.html'), 'utf8').trim();
+});
+const SITE_CSS = '<link rel="stylesheet" href="/assets/css/site.css">';
+function applyPartials(html) {
+  let out = html.replace(/<!-- @(nav|footer|scorm) -->/g, (_, name) => PARTIALS[name]);
+  if (!out.includes('/assets/css/site.css')) out = out.replace('</head>', `  ${SITE_CSS}\n</head>`);
+  return out;
+}
+
+function isActive(c) { return String(c.active || '').trim().toLowerCase() !== 'false'; }
+
 function write(filePath, content) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  if (filePath.endsWith('.html')) content = applyPartials(content);
   fs.writeFileSync(filePath, content, 'utf8');
   console.log('  ✓', filePath);
 }
@@ -43,9 +65,8 @@ function write(filePath, content) {
 function buildCatalog(courses, orderData, featuredData, homepageDemos, videosByCourse) {
   const groups = { workplace: [], highered: [], k12: [] };
 
-  courses.filter(c => c.active !== 'false').forEach(c => {
+  courses.filter(isActive).forEach(c => {
     const staffAudiences = (c.staffAudiences || '').split('|').map(a => a.trim()).filter(Boolean);
-    const isComingSoon = c.comingSoon === 'TRUE';
 
     c.audience.split('|').map(a => a.trim()).forEach(aud => {
       if (!groups[aud]) return;
@@ -53,12 +74,9 @@ function buildCatalog(courses, orderData, featuredData, homepageDemos, videosByC
         id:                c.id,
         title:             c.title,
         thumb:             c.thumb    ? '/assets/images/courses/' + c.thumb    : '',
-	thumbGif:          c.thumbGif ? '/assets/images/courses/' + c.thumbGif : '',
-        // Always use comingSoonPageHref for coming-soon, href for available
-        href:              isComingSoon ? (c.comingSoonPageHref || c.href) : c.href,
+        thumbGif:          c.thumbGif ? '/assets/images/courses/' + c.thumbGif : '',
+        href:              c.href,
         status:            c.status,
-        comingSoonDate:    c.comingSoonDate || '',
-	comingSoon:        isComingSoon,
         desc:              c.desc,
         isStaff:           staffAudiences.includes(aud),
       });
@@ -174,7 +192,7 @@ function buildCoursePage(detail, catalog, relatedMap, videosByCourse) {
 
   // Related courses
   const catalogById = {};
-  (catalog || []).forEach(c => { catalogById[c.id] = c; });
+  (catalog || []).filter(isActive).forEach(c => { catalogById[c.id] = c; });
   const audienceLabel = computeAudienceLabel((catalogById[detail.id] || {}).audience);
   const relatedRow = (relatedMap || {})[detail.id] || {};
   const relatedSlots = [
@@ -233,127 +251,6 @@ function buildCoursePage(detail, catalog, relatedMap, videosByCourse) {
     .replace('<!-- __RELATED_COURSES__ -->', relatedHTML)
     .replace('/* __COURSE_DEMOS__ */', courseDemosJS);
   write(path.join(DIST, `course-${detail.id}.html`), output);
-}
-
-// ── COMING SOON PAGES ──────────────────────────────────────────────────────────
-function buildComingSoonPages(courses) {
-  const template = readTemplate('coming-soon-course.html');
-
-  courses.filter(c => c.active !== 'false' && c.comingSoon === 'TRUE').forEach(c => {
-
-    // Audience label
-    const audienceLabel = computeAudienceLabel(c.audience);
-
-    // Covers bullets — conditional, hidden if empty
-    const bulletItems = (c.coversBullets || '').split('|').map(b => b.trim()).filter(Boolean);
-    const bulletsHTML = bulletItems.length
-      ? bulletItems.map(b => `      <li>${b}</li>`).join('\n')
-      : '';
-    const coversSectionStyle = bulletItems.length ? '' : ' style="display:none"';
-
-    // Lessons — conditional, hidden if empty
-    let lessonsHTML = '';
-    for (let i = 1; i <= 20; i++) {
-      const title = c[`L${i}_title`], desc = c[`L${i}_desc`];
-      if (!title || !title.trim()) break;
-      lessonsHTML += `
-      <div class="lesson-item">
-        <div class="lesson-num">${i}</div>
-        <div class="lesson-text">
-          <div class="lesson-title">${title}</div>
-          ${desc ? `<div class="lesson-desc">${desc}</div>` : ''}
-        </div>
-      </div>`;
-    }
-    const lessonsSectionStyle = lessonsHTML ? '' : ' style="display:none"';
-
-    // Sneak peek button — only if vimeo ID exists
-    const sneakPeekBtn = c.sneakPeekVimeoId
-      ? `<button class="btn-orange" onclick="openSneakPeek()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Watch Sneak Peek
-        </button>`
-      : '';
-
-    // Hero media — video iframe if vimeo ID exists, else course thumbnail
-    const heroMedia = c.sneakPeekVimeoId
-      ? `<iframe src="https://player.vimeo.com/video/${c.sneakPeekVimeoId}${c.sneakPeekHash ? '?h=' + c.sneakPeekHash : ''}" allow="fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>`
-      : `<img src="/assets/images/courses/${c.thumb}" alt="${c.title}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px;" />`;
-
-    const output = template
-      .replace(/__PAGE_TITLE__/g,         c.title)
-      .replace(/__PAGE_TITLE__/g,         c.title)
-      .replace(/__HERO_TITLE__/g,         c.title)
-      .replace(/__HERO_TAGLINE__/g,       c.desc)
-      .replace(/__LAUNCH_DATE__/g,        c.comingSoonDate || 'Coming Soon')
-      .replace(/__AUDIENCE_LABEL__/g,     audienceLabel)
-      .replace(/__FORMAT__/g,             c.format     || 'eLearning')
-      .replace(/__LMS__/g,                c.lms        || 'SCORM · Hosted')
-      .replace(/__PREVIEW_VIMEO_ID__/g,   c.sneakPeekVimeoId || '')
-      .replace(/__PREVIEW_HASH__/g,       c.sneakPeekHash    || '')
-      .replace('<!-- __HERO_MEDIA__ -->',       heroMedia)
-      .replace('<!-- __SNEAK_PEEK_BTN__ -->',   sneakPeekBtn)
-      .replace(/<!-- __COVERS_BULLETS__ -->/g,  bulletsHTML)
-      .replace('id="s-covers"',                 `id="s-covers"${coversSectionStyle}`)
-      .replace('id="s-lessons"',                `id="s-lessons"${lessonsSectionStyle}`)
-      .replace('<!-- __LESSONS__ -->',          lessonsHTML);
-
-    write(path.join(DIST, `coming-soon-${c.id}.html`), output);
-  });
-}
-
-// ── RELEASE CALENDAR (preorder.html) ───────────────────────────────────────────
-function buildReleaseCalendar(courses) {
-  const comingSoon = courses.filter(c => c.active !== 'false' && c.comingSoon === 'TRUE');
-
-  // Group by date
-  const byDate = {};
-  comingSoon.forEach(c => {
-    const date = c.comingSoonDate || 'TBD';
-    if (!byDate[date]) byDate[date] = [];
-    byDate[date].push(c);
-  });
-
-  // Sort dates chronologically
-  const monthOrder = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const sortedDates = Object.keys(byDate).sort((a, b) => {
-    const [aM, aY] = a.split(' ');
-    const [bM, bY] = b.split(' ');
-    if (aY !== bY) return parseInt(aY) - parseInt(bY);
-    return monthOrder.indexOf(aM) - monthOrder.indexOf(bM);
-  });
-
-  const audienceMap = { workplace: 'Workplace', highered: 'Higher Ed', k12: 'K–12' };
-
-  const allCards = sortedDates.flatMap(date => byDate[date].map(c => {
-    const audiences = c.audience.split('|').map(a => {
-      const label = audienceMap[a.trim()] || a.trim();
-      return `<span class="card-audience-tag">${label}</span>`;
-    }).join('');
-
-    const href = c.comingSoonPageHref || c.href;
-    return `
-    <a class="course-card" href="${href}">
-      <div class="card-thumb">
-        <img src="/assets/images/courses/${c.thumb}" alt="${c.title}" onerror="this.style.display='none'">
-        <div class="coming-soon-ribbon">Coming Soon</div>
-      </div>
-      <div class="card-body">
-        <div class="card-date">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          ${date}
-        </div>
-        <div class="card-title">${c.title}</div>
-        <div class="card-audience-tags">${audiences}</div>
-      </div>
-    </a>`;
-  }));
-
-  const cardsHTML = `<div class="course-cards">${allCards.join('\n')}</div>`;
-
-  const output = readTemplate('preorder.html')
-    .replace('<!-- __RELEASE_CARDS__ -->', cardsHTML);
-  write(path.join(DIST, 'preorder.html'), output);
 }
 
 // ── HOMEPAGE ───────────────────────────────────────────────────────────────────
@@ -476,6 +373,13 @@ function buildDemoPages(demoPages, demoVideos) {
 // ── MAIN ───────────────────────────────────────────────────────────────────────
 console.log('\n🔨 Blue Seat Studios — Build\n');
 
+// Start from a clean slate: remove top-level pages in dist/ so pages for hidden
+// or retired courses can't linger. Subfolders (ta-demo/, access/, assets/) are untouched.
+fs.mkdirSync(DIST, { recursive: true });
+fs.readdirSync(DIST).forEach(file => {
+  if (file.endsWith('.html')) fs.unlinkSync(path.join(DIST, file));
+});
+
 const catalog       = readCSV(path.join(__dirname, 'data', 'catalog.csv'));
 const testimonials  = readCSV(path.join(__dirname, 'data', 'testimonials.csv'));
 const catalogOrder = readCSV(path.join(__dirname, 'data', 'catalog-order.csv'));
@@ -489,18 +393,14 @@ const homepageDemos  = readCSV(path.join(__dirname, 'data', 'homepage-demos.csv'
 console.log('Building homepage...');
 if (testimonials.length) buildHomepage(testimonials, catalog, featuredCSV, homepageDemos);
 
-console.log('\nBuilding coming-soon course pages...');
-if (catalog.length) buildComingSoonPages(catalog);
-
-console.log('\nBuilding release calendar...');
-if (catalog.length) buildReleaseCalendar(catalog);
-
 console.log('\nBuilding course pages...');
 const relatedMap = {};
 relatedCSV.forEach(r => { if (r.courseId) relatedMap[r.courseId] = r; });
 const videosByCourse = {};
 demoVideos.forEach(v => { if (v.courseId) { if (!videosByCourse[v.courseId]) videosByCourse[v.courseId] = []; videosByCourse[v.courseId].push(v); } });
-details.forEach(d => buildCoursePage(d, catalog, relatedMap, videosByCourse));
+details
+  .filter(d => d.id && String(d.status || '').trim().toLowerCase() !== 'hidden')
+  .forEach(d => buildCoursePage(d, catalog, relatedMap, videosByCourse));
 
 console.log('\nBuilding catalog...');
 if (catalog.length) buildCatalog(catalog, catalogOrder, featuredCSV, homepageDemos, videosByCourse);
@@ -508,15 +408,21 @@ if (catalog.length) buildCatalog(catalog, catalogOrder, featuredCSV, homepageDem
 console.log('\nBuilding demo pages...');
 if (demoPages.length) buildDemoPages(demoPages, demoVideos);
 
-// These patterns are generated from templates — don't overwrite them with stale root copies
-const generatedPatterns = [/^index\.html$/, /^catalog\.html$/, /^preorder\.html$/, /^course-.+\.html$/, /^coming-soon-.+\.html$/, /^demo-.+\.html$/];
-console.log('Copying static HTML files...');
+// Hand-edited pages at the repo root are copied into dist/ with the shared
+// nav/footer swapped in. Pages built above from templates are never overwritten.
+const builtPages = new Set(fs.readdirSync(DIST).filter(f => f.endsWith('.html')));
+console.log('\nCopying static HTML files...');
 fs.readdirSync(__dirname).forEach(file => {
   if (!file.endsWith('.html')) return;
-  if (generatedPatterns.some(p => p.test(file))) return;
-  fs.copyFileSync(path.join(__dirname, file), path.join(DIST, file));
-  console.log('  ✓', file);
+  if (builtPages.has(file)) { console.warn('  ⚠️  Skipped root copy of generated page:', file); return; }
+  write(path.join(DIST, file), fs.readFileSync(path.join(__dirname, file), 'utf8'));
 });
+
+console.log('\nCopying redirects...');
+if (fs.existsSync(path.join(__dirname, '_redirects'))) {
+  fs.copyFileSync(path.join(__dirname, '_redirects'), path.join(DIST, '_redirects'));
+  console.log('  ✓ _redirects');
+}
 
 console.log('Copying assets...');
 copyDir(path.join(__dirname, 'assets'), path.join(DIST, 'assets'));

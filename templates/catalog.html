@@ -126,7 +126,7 @@
 
     /* ── HERO ── */
     .hero {
-      background: linear-gradient(to bottom, #ffffff 0%, #096f9c 65%, #0a2233 100%);
+      background: linear-gradient(to bottom, #1676A1 0%, #096f9c 55%, #0a2233 100%);
       min-height: 260px;
       display: flex;
       flex-direction: column;
@@ -233,7 +233,7 @@
     /* ── FILTER BAR ── */
     .filter-bar {
       position: sticky;
-      top: 72px;
+      top: var(--bss-nav-h, 80px);
       z-index: 100;
       background: rgba(255,255,255,0.97);
       backdrop-filter: blur(10px);
@@ -1092,7 +1092,7 @@
       nav { padding: 0 1.5rem; }
       .nav-links { display: none; }
       .nav-hamburger { display: flex; }
-      .filter-bar { padding: 0; top: 72px; }
+      .filter-bar { padding: 0; top: var(--bss-nav-h, 0px); }
       .catalog-body { padding: 2rem 0 6rem; }
       .hero { padding: 0 1.5rem 2rem; min-height: 200px; }
       .section-header { padding: 0 1.5rem; }
@@ -1103,7 +1103,7 @@
 
     @media (max-width: 768px) {
       /* Hero — stack text above buttons, ensure content clears fixed nav */
-      .hero { padding-top: 88px; min-height: 0; }
+      .hero { padding-top: 32px; min-height: 0; }
       .hero-content { flex-direction: column; align-items: flex-start; gap: 1rem; }
       .hero-left { width: 100%; }
       .hero-sub { max-width: 100%; }
@@ -1150,37 +1150,7 @@
 <body>
 
 <!-- NAV -->
-<nav id="main-nav">
-  <div class="nav-logo">
-    <a href="/"><img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" /></a>
-  </div>
-  <div class="nav-right">
-    <ul class="nav-links">
-      <li><a href="/catalog.html" class="active">Catalog</a></li>
-      <li><a href="/workplace.html">Workplace</a></li>
-      <li><a href="/highered.html">Higher Ed</a></li>
-      <li><a href="/k12.html">K–12</a></li>
-      <li><a href="/about-us.html">About Us</a></li>
-      <li><a href="/contact.html">Contact Us</a></li>
-      <li><a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" class="nav-cta">Book a Call</a></li>
-    </ul>
-    <button class="nav-hamburger" onclick="document.getElementById('cat-mobile-menu').classList.add('open')" aria-label="Open menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</nav>
-
-<!-- MOBILE MENU -->
-<div class="nav-mobile-menu" id="cat-mobile-menu">
-  <button class="nav-mobile-close" onclick="document.getElementById('cat-mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
-  <a href="/catalog.html">Catalog</a>
-  <a href="/workplace.html">Workplace</a>
-  <a href="/highered.html">Higher Ed</a>
-  <a href="/k12.html">K–12</a>
-  <a href="/about-us.html">About Us</a>
-  <a href="/contact.html">Contact Us</a>
-  <a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" style="color: var(--orange);">Book a Call</a>
-</div>
+<!-- @nav -->
 
 <!-- HERO -->
 <section class="hero">
@@ -1190,11 +1160,8 @@
       <p class="hero-sub">Award-winning animated courses for workplace, higher ed, and K–12 — training that sticks.</p>
     </div>
     <div class="hero-actions">
-      <button onclick="openDemoModal()" class="btn-orange" style="cursor:pointer;border:none;font:inherit;line-height:inherit;letter-spacing:inherit;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-        Watch a Demo
-      </button>
-      <a href="request-a-quote.html" class="btn-ghost">Get Pricing</a>
+      <a href="/#get-preview" class="btn-orange">Get a Preview</a>
+      <a href="/bundles" class="btn-ghost">Explore options</a>
     </div>
   </div>
 </section>
@@ -1203,8 +1170,8 @@
 <div class="filter-bar">
   <ul class="filter-tabs" id="audience-tabs">
     <li class="filter-tab active" data-audience="all">All</li>
-    <li class="filter-tab" data-audience="workplace">Workplace</li>
     <li class="filter-tab" data-audience="highered">Higher Education</li>
+    <li class="filter-tab" data-audience="workplace">Workplace</li>
     <li class="filter-tab" data-audience="k12">K–12</li>
   </ul>
 </div>
@@ -1255,7 +1222,7 @@
       <div class="trailer-modal-title" id="trailer-modal-title"></div>
       <div class="trailer-modal-actions">
         <a id="trailer-course-btn" href="#" class="btn-orange">Go to Course</a>
-        <a href="request-a-quote.html" class="btn-ghost">Get Pricing</a>
+        <a href="/#get-preview" class="btn-ghost">Get a Preview</a>
       </div>
     </div>
   </div>
@@ -1290,7 +1257,7 @@
           <p style="font-size:1.3rem; font-weight:700; color:#fff; margin:0;">Want to see more?</p>
           <p style="font-size:0.95rem; color:rgba(255,255,255,0.8); margin:0;">License our courses for your organization.</p>
           <div style="display:flex; gap:1rem; flex-wrap:wrap; justify-content:center;">
-            <a href="request-a-quote.html" style="background:#f97c53; color:#fff; font-weight:700; padding:0.75rem 1.75rem; border-radius:50px; text-decoration:none; font-size:0.95rem;">Get Pricing</a>
+            <a href="/#get-preview" style="background:#f97c53; color:#0B1C2B; font-weight:700; padding:0.75rem 1.75rem; border-radius:50px; text-decoration:none; font-size:0.95rem;">Get a Preview</a>
             <a href="#" onclick="closeDemoModal(); return false;" style="background:transparent; color:rgba(255,255,255,0.7); border:1.5px solid rgba(255,255,255,0.3); font-weight:600; padding:0.75rem 1.5rem; border-radius:50px; font-size:0.95rem; text-decoration:none; display:inline-flex; align-items:center;">Keep Browsing</a>
           </div>
         </div>
@@ -1313,7 +1280,7 @@
     <!-- Bottom nav -->
     <div id="demoModalNav" style="background:#060f17; padding:0.75rem 1rem; display:flex; align-items:center; gap:0.75rem;">
       <div id="demoNavItems" style="flex:1; display:flex; gap:0.5rem; min-width:0; overflow:hidden;"></div>
-      <a href="request-a-quote.html" style="flex-shrink:0; background:#f97c53; color:#fff; font-weight:700; font-size:0.78rem; padding:0.45rem 1rem; border-radius:50px; text-decoration:none; white-space:nowrap;">Get Pricing →</a>
+      <a href="/#get-preview" style="flex-shrink:0; background:#f97c53; color:#0B1C2B; font-weight:700; font-size:0.78rem; padding:0.45rem 1rem; border-radius:50px; text-decoration:none; white-space:nowrap;">Get a Preview →</a>
     </div>
 
   </div>
@@ -1329,33 +1296,21 @@
       <div class="lightbox-actions">
         <a id="lb-primary" href="#" class="lb-btn lb-btn-primary">Go to Course</a>
         <a id="lb-secondary" href="demo.html" class="lb-btn lb-btn-secondary">See Demo</a>
-        <a href="request-a-quote.html" class="lb-btn lb-btn-secondary">Get Pricing</a>
+        <a href="/#get-preview" class="lb-btn lb-btn-secondary">Get a Preview</a>
       </div>
     </div>
   </div>
 </div>
 
 <!-- FOOTER -->
-<footer>
-  <div class="footer-logo">
-    <a href="/"><img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" /></a>
-  </div>
-  <ul class="footer-links">
-    <li><a href="catalog.html?audience=workplace">Workplace</a></li>
-    <li><a href="catalog.html?audience=highered">Higher Ed</a></li>
-    <li><a href="catalog.html?audience=k12">K–12</a></li>
-    <li><a href="#">Privacy</a></li>
-    <li><a href="contact.html">Contact</a></li>
-  </ul>
-  <div>© 2025 Blue Seat Studios. All rights reserved.</div>
-</footer>
+<!-- @footer -->
 
 <script src="https://player.vimeo.com/api/player.js"></script>
 <script>
 // ── DATA ──────────────────────────────────────────────────────────────────────
 /* __COURSES_DATA__ */
 
-// Homepage sample clips (for hero "Watch a Demo" button)
+// Homepage sample clips (demo modal)
 var demoVideos = [
   /* __HOMEPAGE_DEMOS__ */
 ];
@@ -1536,27 +1491,19 @@ let currentAudience = 'all';
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
 function cardHTML(course) {
-  const topBar = course.comingSoon
-    ? `<div class="coming-soon-bar">
-        <span>Coming ${course.comingSoonDate}</span>
-        <span>Learn More →</span>
-       </div>`
-    : '';
-
   const staffBadge = course.isStaff
     ? `<div class="staff-badge">For Staff</div>`
     : '';
 
-  const dataAttrs = `data-id="${course.id}" data-title="${course.title}" data-thumb="${course.thumb}" data-thumb-gif="${course.thumbGif || ''}" data-href="${course.href}" data-coming-soon="${course.comingSoon}" data-desc="${course.desc.replace(/"/g, '&quot;')}"`;
+  const dataAttrs = `data-id="${course.id}" data-title="${course.title}" data-thumb="${course.thumb}" data-thumb-gif="${course.thumbGif || ''}" data-href="${course.href}" data-desc="${course.desc.replace(/"/g, '&quot;')}"`;
   const gifSwap = course.thumbGif
     ? `onmouseenter="this.src='${course.thumbGif}'" onmouseleave="this.src='${course.thumb}'"`
     : '';
 
   return `
-    <a class="course-card${course.comingSoon ? ' coming-soon' : ''}" href="#" onclick="openLightbox(this); return false;" ${dataAttrs}>
+    <a class="course-card" href="${course.href}" ${dataAttrs}>
       <img class="card-thumb" src="${course.thumb}" alt="${course.title}"
         ${gifSwap} onerror="this.style.opacity='0'" />
-      ${topBar}
       ${staffBadge}
       <div class="card-gradient"></div>
       <div class="card-info"><div class="card-title">${course.title}</div></div>
@@ -1589,7 +1536,7 @@ function rowHTML(audienceKey, courses) {
 function renderShelves() {
   const container = document.getElementById('shelves-container');
   const audiences = currentAudience === 'all'
-    ? ['workplace', 'highered', 'k12']
+    ? ['highered', 'workplace', 'k12']
     : [currentAudience];
 
   let html = audiences.map(a => rowHTML(a, COURSES[a])).join('');
@@ -1631,7 +1578,6 @@ function openLightbox(card) {
   const href       = card.dataset.href;
   const desc       = card.dataset.desc;
   const courseId   = card.dataset.id || '';
-  const comingSoon = card.dataset.comingSoon === 'true';
 
   const thumbGif = card.dataset.thumbGif;
   const lightboxImg = document.getElementById('lightbox-img');
@@ -1644,13 +1590,7 @@ function openLightbox(card) {
   const secondaryBtn = document.getElementById('lb-secondary');
   secondaryBtn.onclick = null;
 
-  if (comingSoon) {
-    primaryBtn.textContent = 'Sneak Peek';
-    primaryBtn.href = href;
-    secondaryBtn.style.display = '';
-    secondaryBtn.textContent = 'Notify Me';
-    secondaryBtn.href = 'preorder.html';
-  } else {
+  {
     primaryBtn.textContent = 'Go to Course';
     primaryBtn.href = href;
     const clips = COURSE_DEMOS[courseId];

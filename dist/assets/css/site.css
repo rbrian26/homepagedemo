@@ -1,0 +1,139 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Blue Seat Studios: shared site chrome (nav, footer, buttons, SCORM block)
+   Linked into every page by build.js, after each page's own <style>, so these
+   rules win over older page-level nav/footer styles.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --bss-blue: #1676A1;
+  --bss-navy: #0B1C2B;
+  --bss-orange: #F97C53;
+  --bss-orange-dk: #E8693F;
+  --bss-yellow: #FFC857;
+  --bss-cream: #FFF1DA;
+  --bss-font: 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --bss-nav-h: 80px;            /* used by sticky bars that sit under the nav */
+}
+
+/* ── BUTTONS ───────────────────────────────────────────────────────────────── */
+a.bss-btn, button.bss-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 12px 24px; border-radius: 999px;
+  font-family: var(--bss-font); font-size: 16px; font-weight: 700; line-height: 1.2;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+a.bss-btn--primary, button.bss-btn--primary {
+  background: var(--bss-orange); color: var(--bss-navy); border: 2px solid var(--bss-orange);
+}
+a.bss-btn--primary:hover, button.bss-btn--primary:hover { background: var(--bss-orange-dk); border-color: var(--bss-orange-dk); color: var(--bss-navy); transform: translateY(-1px); }
+a.bss-btn--secondary, button.bss-btn--secondary {
+  background: transparent; color: inherit; border: 2px solid currentColor;
+}
+a.bss-btn--secondary:hover, button.bss-btn--secondary:hover { transform: translateY(-1px); opacity: 0.85; }
+a.bss-link { font-family: var(--bss-font); font-weight: 700; color: var(--bss-blue); text-decoration: none; }
+a.bss-link:hover { text-decoration: underline; }
+
+/* Older orange buttons across the site: navy text for contrast (brand rule). */
+.btn-orange, .btn-orange:hover, .lb-btn-primary, .lb-btn-primary:hover { color: var(--bss-navy) !important; }
+
+/* ── NAV ───────────────────────────────────────────────────────────────────── */
+header.bss-header {
+  position: sticky; top: 0; z-index: 1000;
+  background: var(--bss-blue);
+  font-family: var(--bss-font);
+}
+header.bss-header > nav.bss-nav,
+header.bss-header > nav.bss-nav.scrolled {
+  position: static; inset: auto; height: auto; min-height: var(--bss-nav-h);
+  max-width: 1200px; margin: 0 auto; padding: 14px 32px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 16px 36px; flex-wrap: wrap;
+  background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: none; transition: none; z-index: auto;
+}
+.bss-nav__logo { display: block; flex-shrink: 0; line-height: 0; }
+.bss-nav__logo img { height: 52px; width: auto; display: block; }
+.bss-nav__links {
+  display: flex; align-items: center; gap: 12px 36px; flex-wrap: wrap;
+  margin-left: auto;
+}
+.bss-nav__links a {
+  color: #fff; text-decoration: none; font-family: var(--bss-font);
+  font-weight: 600; font-size: 16px; line-height: 1.3; padding: 6px 0;
+}
+.bss-nav__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bss-nav__links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Phones and small tablets: logo + button on top, links wrap underneath.
+   The header stops sticking so it doesn't eat the screen. */
+@media (max-width: 900px) {
+  :root { --bss-nav-h: 0px; }
+  header.bss-header { position: relative; }
+  header.bss-header > nav.bss-nav { padding: 12px 20px; gap: 10px 16px; min-height: 0; }
+  .bss-nav__logo img { height: 44px; }
+  .bss-nav__cta { order: 2; margin-left: auto; }
+  .bss-nav__links { order: 3; width: 100%; margin-left: 0; gap: 4px 24px; }
+  .bss-nav__links a { font-size: 15px; padding: 8px 0; }
+  a.bss-nav__cta { padding: 10px 18px; font-size: 15px; }
+}
+
+/* ── FOOTER ────────────────────────────────────────────────────────────────── */
+footer.bss-footer {
+  display: block; position: static; margin: 0; padding: 0; border: 0;
+  background: var(--bss-blue); color: #fff; text-align: left;
+  font-family: var(--bss-font); font-size: 16px;
+}
+.bss-footer__inner {
+  max-width: 1200px; margin: 0 auto; padding: 40px 32px; box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px;
+}
+.bss-footer__logo { line-height: 0; }
+.bss-footer__logo img { height: 44px; width: auto; display: block; opacity: 1; }
+.bss-footer__links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+footer.bss-footer .bss-footer__links a { color: #fff; text-decoration: none; font-weight: 600; padding: 6px 0; }
+footer.bss-footer .bss-footer__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bss-footer__copy { font-size: 14px; color: #E3EEF4; }
+@media (max-width: 700px) {
+  .bss-footer__inner { flex-direction: column; align-items: flex-start; padding: 32px 20px; }
+}
+
+/* ── SCORM-READY BLOCK (replaces "Two Ways to Deploy") ────────────────────── */
+section.bss-scorm {
+  background: #EEF5F9; padding: 112px 32px; font-family: var(--bss-font); color: var(--bss-navy);
+}
+.bss-scorm__card {
+  max-width: 1000px; margin: 0 auto; background: #fff; border-radius: 24px;
+  border: 1.5px solid rgba(22,118,161,0.14);
+  display: flex; align-items: center; gap: 48px; padding: 40px 48px; box-sizing: border-box;
+}
+.bss-scorm__img { flex: 0 0 auto; width: 180px; height: auto; display: block; border-radius: 16px; }
+.bss-scorm__body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+.bss-eyebrow {
+  margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #0E5A80;
+}
+.bss-scorm h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.15; font-weight: 700; color: var(--bss-navy); }
+.bss-scorm__lede { margin: 0; font-size: 18px; line-height: 1.6; color: #33475A; max-width: 560px; }
+.bss-scorm__list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+.bss-scorm__list li { position: relative; padding-left: 26px; font-size: 16px; line-height: 1.45; color: #33475A; font-weight: 500; }
+.bss-scorm__list li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--bss-blue); font-weight: 700; }
+.bss-scorm__actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 10px; }
+@media (max-width: 760px) {
+  section.bss-scorm { padding: 72px 20px; }
+  .bss-scorm__card { flex-direction: column; align-items: flex-start; padding: 28px 24px; gap: 24px; }
+  .bss-scorm__img { width: 140px; }
+  .bss-scorm__list { grid-template-columns: 1fr; }
+}
+
+/* ── PRIVACY / SIMPLE TEXT PAGES ───────────────────────────────────────────── */
+.bss-prose-page { background: #FBF8F3; color: var(--bss-navy); font-family: var(--bss-font); }
+.bss-prose { max-width: 760px; margin: 0 auto; padding: 96px 32px 112px; box-sizing: border-box; }
+.bss-prose h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 8px; }
+.bss-prose h2 { font-size: 1.5rem; line-height: 1.25; margin: 48px 0 12px; }
+.bss-prose p, .bss-prose li { font-size: 17px; line-height: 1.7; color: #33475A; }
+.bss-prose p { margin: 0 0 16px; }
+.bss-prose ul { margin: 0 0 16px; padding-left: 1.4em; }
+.bss-prose li { margin-bottom: 6px; }
+.bss-prose strong { color: var(--bss-navy); }
+.bss-prose a { color: #0E5A80; font-weight: 600; }
+.bss-prose .bss-updated { color: #5A6B78; font-size: 15px; margin-bottom: 40px; }
+@media (max-width: 700px) { .bss-prose { padding: 56px 20px 72px; } }

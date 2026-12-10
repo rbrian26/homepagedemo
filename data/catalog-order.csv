@@ -1,4 +1,4 @@
 audience,order
-workplace,shp|ta|sg|cy|hr
-highered,mh-he|co-he|ta|by-he|cy|al
-k12,co-k12|by-k12|bf-k12|mh-k12
+workplace,ta|shp|cy
+highered,ta-he|by-he|shp|al|cy
+k12,ta-k12|co-k12|by-k12|bf-k12|shp|cy

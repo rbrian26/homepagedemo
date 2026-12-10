@@ -71,7 +71,7 @@
     /* ── HERO ── */
     .page-hero {
       background: linear-gradient(135deg, #0d1f2d 0%, #084060 100%);
-      padding: 8rem 3rem 3rem;
+      padding: 4rem 3rem 3rem;
     }
     .page-hero-inner { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: center; }
     .hero-courses-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
@@ -317,7 +317,7 @@
       .bundle-cards-grid { grid-template-columns: 1fr !important; padding: 1.25rem !important; }
     }
     @media (max-width: 600px) {
-      .page-hero { padding: 7.5rem 1.5rem 2.5rem; }
+      .page-hero { padding: 2.5rem 1.5rem 2.5rem; }
       .package-wrap, .courses-wrap, .deploy-wrap, .preview-wrap, .cta-strip { padding: 3.5rem 1.5rem; }
       .preview-grid { grid-template-columns: 1fr; }
       footer { flex-direction: column; text-align: center; }
@@ -344,37 +344,7 @@
 <body>
 
 <!-- ══ NAV ══ -->
-<nav>
-  <div class="nav-logo">
-    <a href="/"><img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" /></a>
-  </div>
-  <div class="nav-right">
-    <ul class="nav-links">
-        <li><a href="/catalog.html">Catalog</a></li>
-        <li><a href="/workplace.html">Workplace</a></li>
-        <li><a href="/highered.html">Higher Ed</a></li>
-        <li><a href="/k12.html" class="active">K–12</a></li>
-        <li><a href="/about-us.html">About Us</a></li>
-        <li><a href="/contact.html">Contact Us</a></li>
-        <li><a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" class="nav-cta">Book a Call</a></li>
-    </ul>
-    <button class="nav-hamburger" onclick="document.getElementById('k12-mobile-menu').classList.add('open')" aria-label="Open menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</nav>
-
-<!-- MOBILE MENU -->
-<div class="nav-mobile-menu" id="k12-mobile-menu">
-  <button class="nav-mobile-close" onclick="document.getElementById('k12-mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
-  <a href="/catalog.html">Catalog</a>
-  <a href="/workplace.html">Workplace</a>
-  <a href="/highered.html">Higher Ed</a>
-  <a href="/k12.html">K–12</a>
-  <a href="/about-us.html">About Us</a>
-  <a href="/contact.html">Contact Us</a>
-  <a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" style="color: var(--orange);">Book a Call</a>
-</div>
+<!-- @nav -->
 
 <!-- ══ HERO ══ -->
 <div class="page-hero">
@@ -382,14 +352,15 @@
     <div class="page-hero-content">
     <div class="eyebrow">K–12 Schools</div>
     <h1>Training That Fits<br><em>Your School.</em></h1>
-    <p>Age-appropriate, engaging content that helps students and staff build the skills they need — for consent, safety, and mental health. Thoughtfully designed for the K–12 environment.</p>
+    <p>Age-appropriate, engaging content that helps students and staff build the skills they need — for consent, safety, and fairness. Thoughtfully designed for the K–12 environment.</p>
     <div class="hero-actions">
-      <a href="request-a-quote.html" class="btn-orange">Get Pricing</a>
+      <a href="/#get-preview" class="btn-orange">Get a Preview</a>
+      <a href="/bundles" class="btn-ghost-light">Explore options</a>
     </div>
       </div>
     <div class="hero-courses-grid">
 
-      <a href="#" onclick="openLightbox(this); return false;" class="course-card"
+      <a href="/course-co-k12.html" class="course-card"
          data-title="Consent (K–12)"
          data-thumb="/assets/images/courses/img_co-k12.png"
          data-href="/course-co-k12.html"
@@ -406,10 +377,10 @@
         </div>
       </a>
 
-      <a href="#" onclick="openLightbox(this); return false;" class="course-card"
+      <a href="/course-ta-k12.html" class="course-card"
          data-title="Threat Assessment"
          data-thumb="/assets/images/courses/img_ta.png"
-         data-href="/course-ta.html"
+         data-href="/course-ta-k12.html"
          data-status="available"
          data-vimeo="1177367700"
          data-hash="d32252af73"
@@ -425,25 +396,24 @@
         </div>
       </a>
 
-      <a href="#" onclick="openLightbox(this); return false;" class="course-card"
-         data-title="Mental Health Basics"
-         data-thumb="/assets/images/courses/img_mh-k12.png"
-         data-href="/coming-soon-mh-k12.html"
-         data-status="coming-soon"
-         data-desc="Helps students name their emotions, build self-awareness, and make more intentional choices. Reinforces that all emotions are part of being human.">
+      <a href="/course-bf-k12.html" class="course-card"
+         data-title="Bias and Fairness"
+         data-thumb="/assets/images/courses/img_bf-k12.png"
+         data-href="/course-bf-k12.html"
+         data-status="available"
+         data-desc="Ferdinand Ferret and Dr. Bear help students understand bias and fairness and question snap judgments.">
         <div class="course-card-img-wrap">
-          <div class="coming-soon-bar"><span>Coming June 2026</span><span>Preorder →</span></div>
-          <img src="/assets/images/courses/img_mh-k12.png" alt="Mental Health Basics"
-               onmouseenter="this.src='/assets/images/courses/img_mh-k12.gif'"
-               onmouseleave="this.src='/assets/images/courses/img_mh-k12.png'" />
+          <img src="/assets/images/courses/img_bf-k12.png" alt="Bias and Fairness"
+               onmouseenter="this.src='/assets/images/courses/img_bf-k12.gif'"
+               onmouseleave="this.src='/assets/images/courses/img_bf-k12.png'" />
         </div>
         <div class="course-card-body">
-          <div class="course-card-title">Mental Health Basics</div>
-          <div class="course-card-desc">Helps students recognize and name their emotions, build self-awareness, and make more intentional choices in the moment. Reinforces that all emotions are part of being human.</div>
+          <div class="course-card-title">Bias and Fairness</div>
+          <div class="course-card-desc">Ferdinand Ferret and Dr. Bear help students understand bias and fairness and question snap judgments.</div>
         </div>
       </a>
 
-      <a href="#" onclick="openLightbox(this); return false;" class="course-card"
+      <a href="/course-by-k12.html" class="course-card"
          data-title="Be a Bystander"
          data-thumb="/assets/images/courses/img_by-k12.png"
          data-href="/course-by-k12.html"
@@ -470,9 +440,9 @@
     <div>
       <div class="package-badge">★ Package Deal</div>
       <h2 class="package-title">School Safety Package</h2>
-      <p class="package-desc">Three courses that address the most critical needs in K–12 schools today — consent education, threat awareness, and student mental health — bundled and ready to deploy immediately.</p>
+      <p class="package-desc">Three courses that address the most critical needs in K–12 schools today — consent education, threat awareness, and bystander skills — bundled and ready to deploy immediately.</p>
       <div class="package-cta-group">
-        <a href="request-a-quote.html" class="btn-orange">Get Pricing</a>
+        <a href="/#get-preview" class="btn-orange">Get a Preview</a>
         <a href="contact.html" class="btn-ghost-light">Ask a Question</a>
       </div>
     </div>
@@ -499,13 +469,13 @@
           </div>
         </div>
         <div class="fan-card" onclick="openBundleModal()" style="cursor:pointer;">
-          <img src="/assets/images/courses/img_mh-k12.png"
-               onmouseenter="this.src='/assets/images/courses/img_mh-k12.gif'"
-               onmouseleave="this.src='/assets/images/courses/img_mh-k12.png'" alt="Mental Health Basics" />
+          <img src="/assets/images/courses/img_by-k12.png"
+               onmouseenter="this.src='/assets/images/courses/img_by-k12.gif'"
+               onmouseleave="this.src='/assets/images/courses/img_by-k12.png'" alt="Be a Bystander" />
           <div class="fan-card-body">
-            <div class="fan-card-title">Mental Health Basics</div>
-            <div class="fan-card-desc">Helps students recognize and name their emotions, build self-awareness, and make more intentional choices.</div>
-            <div class="fan-card-status">Coming June 2026</div>
+            <div class="fan-card-title">Be a Bystander</div>
+            <div class="fan-card-desc">Helps students recognize when something isn’t right and take simple, age-appropriate action. Builds confidence to speak up, support others, and be part of a safer, more respectful community.</div>
+            <div class="fan-card-status available">✓ Available now</div>
           </div>
         </div></div>
       <div class="fan-bundle-ribbon" onclick="openBundleModal()">Safety Bundle</div>
@@ -514,61 +484,7 @@
 </div>
 
 
-<!-- ══ DEPLOYMENT ══ -->
-<div class="deploy-outer-wrap">
-  <div style="max-width: 1100px; margin: 0 auto;">
-    <div style="font-size: 0.92rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #f97c53; margin-bottom: 0.6rem; text-align:center;">Flexible Deployment</div>
-    <h2 style="font-size: clamp(1.65rem,2.6vw,2.3rem); font-weight: 700; color: #0a2233; margin-bottom: 3rem; line-height: 1.2; text-align:center;">Two Ways to Deploy — You Choose</h2>
-    <div class="deploy-sides-grid">
-
-      <!-- We Host It -->
-      <div onclick="window.location='/how-it-works.html'" style="background: #fff; border-radius: 20px; border: 1.5px solid rgba(9,111,156,0.12); display:flex; overflow:hidden; min-height:260px; cursor:pointer;">
-        <div style="flex:0 0 38%; overflow:hidden; min-height:100%;">
-          <img src="/assets/images/ui/we_host.png" alt="We Host It" style="width:100%; height:100%; object-fit:cover; display:block;" onmouseenter="this.src='/assets/images/ui/we_host.gif'" onmouseleave="this.src='/assets/images/ui/we_host.png'">
-        </div>
-        <div style="flex:1; padding:2rem 1.75rem; display:flex; flex-direction:column; justify-content:center;">
-          <h3 style="font-size: clamp(1.6rem,2.4vw,2.1rem); font-weight: 800; color: #0a2233; margin-bottom: 0.2rem; line-height:1.1;">We Host It</h3>
-          <div style="font-size: 0.78rem; font-weight: 700; color: #f97c53; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.2rem;">Fully Managed</div>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.6rem;">
-            <li style="font-size: 0.92rem; color: #5a7282; font-weight: 500; display: flex; gap: 0.65rem; align-items: flex-start; line-height: 1.4;"><span style="color: #096f9c; font-weight: 700; flex-shrink: 0;">✓</span>Completion tracking and reporting</li>
-            <li style="font-size: 0.92rem; color: #5a7282; font-weight: 500; display: flex; gap: 0.65rem; align-items: flex-start; line-height: 1.4;"><span style="color: #096f9c; font-weight: 700; flex-shrink: 0;">✓</span>Built-in quizzes</li>
-            <li style="font-size: 0.92rem; color: #5a7282; font-weight: 500; display: flex; gap: 0.65rem; align-items: flex-start; line-height: 1.4;"><span style="color: #096f9c; font-weight: 700; flex-shrink: 0;">✓</span>Certificates of completion</li>
-            <li style="font-size: 0.92rem; color: #5a7282; font-weight: 500; display: flex; gap: 0.65rem; align-items: flex-start; line-height: 1.4;"><span style="color: #096f9c; font-weight: 700; flex-shrink: 0;">✓</span>Deploy the same day you purchase</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- OR circle -->
-      <div class="deploy-or-circle">
-        <div style="width:72px; height:72px; border-radius:50%; background:#f97c53; display:flex; align-items:center; justify-content:center; box-shadow: 0 4px 18px rgba(249,124,83,0.35);">
-          <span style="font-size:1.25rem; font-weight:900; color:#fff; letter-spacing:-0.03em;">OR</span>
-        </div>
-      </div>
-
-      <!-- You Host It -->
-      <div onclick="window.location='/how-it-works.html'" style="background: #fff; border-radius: 20px; border: 1.5px solid rgba(9,111,156,0.12); display:flex; overflow:hidden; min-height:260px; cursor:pointer;">
-        <div style="flex:0 0 38%; overflow:hidden; min-height:100%;">
-          <img src="/assets/images/ui/you_host.png" alt="You Host It" style="width:100%; height:100%; object-fit:cover; display:block;" onmouseenter="this.src='/assets/images/ui/you_host.gif'" onmouseleave="this.src='/assets/images/ui/you_host.png'">
-        </div>
-        <div style="flex:1; padding:2rem 1.75rem; display:flex; flex-direction:column; justify-content:center;">
-          <h3 style="font-size: clamp(1.6rem,2.4vw,2.1rem); font-weight: 800; color: #0a2233; margin-bottom: 0.2rem; line-height:1.1;">You Host It</h3>
-          <div style="font-size: 0.78rem; font-weight: 700; color: #f97c53; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.2rem;">SCORM Compatible</div>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.6rem;">
-            <li style="font-size: 0.92rem; color: #5a7282; font-weight: 500; display: flex; gap: 0.65rem; align-items: flex-start; line-height: 1.4;"><span style="color: #096f9c; font-weight: 700; flex-shrink: 0;">✓</span>SCORM package for your LMS</li>
-            <li style="font-size: 0.92rem; color: #5a7282; font-weight: 500; display: flex; gap: 0.65rem; align-items: flex-start; line-height: 1.4;"><span style="color: #096f9c; font-weight: 700; flex-shrink: 0;">✓</span>Compatible with all major platforms</li>
-            <li style="font-size: 0.92rem; color: #5a7282; font-weight: 500; display: flex; gap: 0.65rem; align-items: flex-start; line-height: 1.4;"><span style="color: #096f9c; font-weight: 700; flex-shrink: 0;">✓</span>Your branding, your environment</li>
-            <li style="font-size: 0.92rem; color: #5a7282; font-weight: 500; display: flex; gap: 0.65rem; align-items: flex-start; line-height: 1.4;"><span style="color: #096f9c; font-weight: 700; flex-shrink: 0;">✓</span>Deploy the same day you purchase</li>
-          </ul>
-        </div>
-      </div>
-
-    </div>
-    <div style="text-align:center; margin-top:2rem; padding-bottom:0.5rem;">
-      <a href="/vendor_setup.html" style="background:#f97c53; color:#fff; padding:0.85rem 2.5rem; border-radius:50px; font-weight:700; font-size:1.05rem; font-family:'Quicksand',sans-serif; text-decoration:none; display:inline-flex; align-items:center;" onmouseenter="this.style.background='#e05e35'" onmouseleave="this.style.background='#f97c53'">Start Vendor Setup</a>
-    </div>
-
-  </div>
-</div>
+<!-- @scorm -->
 
 <!-- LIGHTBOX -->
 <div class="lightbox-overlay" id="lightbox-overlay" onclick="closeLightbox(event)">
@@ -584,19 +500,7 @@
 </div>
 
 <!-- ══ FOOTER ══ -->
-<footer>
-  <div class="footer-logo">
-    <img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" />
-  </div>
-  <ul class="footer-links">
-    <li><a href="workplace.html">Workplace</a></li>
-    <li><a href="highered.html">Higher Ed</a></li>
-    <li><a href="k12.html">K–12</a></li>
-    <li><a href="#">Privacy</a></li>
-    <li><a href="contact.html">Contact</a></li>
-  </ul>
-  <div>© 2025 Blue Seat Studios. All rights reserved.</div>
-</footer>
+<!-- @footer -->
 
 <!-- ══ VIDEO MODAL ══ -->
 <div class="video-modal-overlay" id="videoModal" onclick="handleOverlayClick(event)">
@@ -615,7 +519,7 @@
       </div>
       <div class="cta-overlay" id="ctaOverlay">
         <p>Want to see the full course?</p>
-        <a href="request-a-quote.html" class="btn-orange">Get Pricing →</a>
+        <a href="/#get-preview" class="btn-orange">Get a Preview →</a>
       </div>
     </div>
   </div>
@@ -659,18 +563,13 @@
     const desc  = card.dataset.desc;
     const vimeo = card.dataset.vimeo;
     const hash  = card.dataset.hash;
-    const isComingSoon = card.dataset.status === 'coming-soon';
     document.getElementById('lightbox-img').src = thumb;
     document.getElementById('lightbox-img').alt = title;
     document.getElementById('lightbox-title').textContent = title;
     document.getElementById('lightbox-desc').textContent = desc;
     const actions = document.getElementById('lightbox-actions');
-    if (isComingSoon) {
-      actions.innerHTML = `<a href="${href}" class="lb-btn lb-btn-primary">Preorder</a><a href="request-a-quote.html" class="lb-btn lb-btn-secondary">Get Pricing</a>`;
-    } else {
-      const demoBtn = vimeo ? `<button onclick="closeLightboxDirect(); openClip('${vimeo}','${hash}','${title}','Demo')" class="lb-btn lb-btn-secondary">See Demo</button>` : '';
-      actions.innerHTML = `<a href="${href}" class="lb-btn lb-btn-primary">Go to Course</a>${demoBtn}<a href="request-a-quote.html" class="lb-btn lb-btn-secondary">Get Pricing</a>`;
-    }
+    const demoBtn = vimeo ? `<button onclick="closeLightboxDirect(); openClip('${vimeo}','${hash}','${title}','Demo')" class="lb-btn lb-btn-secondary">See Demo</button>` : '';
+    actions.innerHTML = `<a href="${href}" class="lb-btn lb-btn-primary">Go to Course</a>${demoBtn}<a href="/#get-preview" class="lb-btn lb-btn-secondary">Get a Preview</a>`;
     document.getElementById('lightbox-overlay').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -693,7 +592,7 @@
         <span style="background:#f97c53; color:#fff; font-size:0.68rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; padding:0.28rem 1.1rem; border-radius:50px; white-space:nowrap;">&#x2605; Bundle Deal</span>
       </div>
       <h2 style="font-size:clamp(1.5rem,2.6vw,2.1rem); font-weight:800; color:#fff; margin-bottom:0.5rem; line-height:1.15;">School Safety Bundle</h2>
-      <p style="font-size:0.95rem; color:rgba(255,255,255,0.82); line-height:1.65; max-width:660px; margin:0;">Three courses that address the most critical needs in K–12 schools today — consent education, threat awareness, and student mental health — bundled together and ready to deploy immediately.</p>
+      <p style="font-size:0.95rem; color:rgba(255,255,255,0.82); line-height:1.65; max-width:660px; margin:0;">Three courses that address the most critical needs in K–12 schools today — consent education, threat awareness, and bystander skills — bundled together and ready to deploy immediately.</p>
     </div>
     <div class="bundle-cards-grid" style="padding:1.75rem 2.5rem; display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; overflow-y:auto; flex:1;">
       <div style="border:1.5px solid rgba(9,111,156,0.12); border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
@@ -718,20 +617,17 @@
       </div>
       <div style="border:1.5px solid rgba(9,111,156,0.12); border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
         <div class="bundle-img-wrap" style="aspect-ratio:16/9; overflow:hidden; background:#eee;">
-          <img src="/assets/images/courses/img_mh-k12.png" style="width:100%; height:100%; object-fit:cover; display:block;" onmouseenter="this.src='/assets/images/courses/img_mh-k12.gif'" onmouseleave="this.src='/assets/images/courses/img_mh-k12.png'" />
+          <img src="/assets/images/courses/img_by-k12.png" style="width:100%; height:100%; object-fit:cover; display:block;" onmouseenter="this.src='/assets/images/courses/img_by-k12.gif'" onmouseleave="this.src='/assets/images/courses/img_by-k12.png'" />
         </div>
         <div style="padding:1rem 1.1rem 1.25rem; flex:1; display:flex; flex-direction:column;">
-          <div style="font-size:0.65rem; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:#f97c53; margin-bottom:0.4rem;">Coming June 2026</div>
-          <div style="font-size:0.97rem; font-weight:700; color:#0a2233; margin-bottom:0.5rem; line-height:1.3;">Mental Health Basics</div>
-          <div class="bundle-course-desc" style="font-size:0.83rem; color:#5a7282; line-height:1.65; flex:1;">Helps students recognize and name their emotions, build self-awareness, and make more intentional choices in challenging moments. Supports a school culture where asking for help is normal.</div>
+          <div style="font-size:0.65rem; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:#059669; margin-bottom:0.4rem;">&#x2713; Available now</div>
+          <div style="font-size:0.97rem; font-weight:700; color:#0a2233; margin-bottom:0.5rem; line-height:1.3;">Be a Bystander</div>
+          <div class="bundle-course-desc" style="font-size:0.83rem; color:#5a7282; line-height:1.65; flex:1;">Helps students recognize when something isn’t right and take simple, age-appropriate action. Builds confidence to speak up, support others, and be part of a safer, more respectful community.</div>
         </div>
       </div>
     </div>
     <div style="background:#f5f9fc; border-top:1.5px solid rgba(9,111,156,0.1); padding:1.5rem 2.5rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; justify-content:center;">
-      <button onclick="closeBundleModal(); openDemoModal();" style="background:transparent; border:2px solid #096f9c; color:#096f9c; font-family:'Quicksand',sans-serif; font-size:0.95rem; font-weight:700; padding:0.7rem 1.6rem; border-radius:50px; cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; gap:0.5rem;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="#096f9c" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>See a Demo
-      </button>
-      <a href="/request-a-quote.html" style="background:#f97c53; color:#fff; font-family:'Quicksand',sans-serif; font-size:0.95rem; font-weight:700; padding:0.7rem 1.6rem; border-radius:50px; text-decoration:none; transition:background 0.2s;">Get Pricing</a>
+      <a href="/#get-preview" style="background:#f97c53; color:#0B1C2B; font-family:'Quicksand',sans-serif; font-size:0.95rem; font-weight:700; padding:0.7rem 1.6rem; border-radius:50px; text-decoration:none; transition:background 0.2s;">Get a Preview</a>
       <a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" style="background:#0a2233; color:#fff; font-family:'Quicksand',sans-serif; font-size:0.95rem; font-weight:700; padding:0.7rem 1.6rem; border-radius:50px; text-decoration:none; transition:background 0.2s;">Book a Call</a>
     </div>
   </div>
@@ -767,14 +663,14 @@
         <p style="font-size:1.3rem; font-weight:700; color:#fff; margin:0;">Want to see more?</p>
         <p style="font-size:0.95rem; color:rgba(255,255,255,0.8); margin:0;">License our courses for your organization.</p>
         <div style="display:flex; gap:1rem; flex-wrap:wrap; justify-content:center;">
-          <a href="/request-a-quote.html" style="background:#f97c53; color:#fff; font-weight:700; padding:0.75rem 1.75rem; border-radius:50px; text-decoration:none; font-size:0.95rem;">Get Pricing</a>
+          <a href="/#get-preview" style="background:#f97c53; color:#0B1C2B; font-weight:700; padding:0.75rem 1.75rem; border-radius:50px; text-decoration:none; font-size:0.95rem;">Get a Preview</a>
           <a href="#" onclick="closeDemoModal(); return false;" style="background:transparent; color:rgba(255,255,255,0.7); border:1.5px solid rgba(255,255,255,0.3); font-weight:600; padding:0.75rem 1.5rem; border-radius:50px; font-size:0.95rem; text-decoration:none; display:inline-flex; align-items:center;">Keep Browsing</a>
         </div>
       </div>
     </div>
     <div style="background:#060f17; padding:0.75rem 1rem; display:flex; align-items:center; gap:0.75rem;">
       <div id="demoNavItems" style="flex:1; display:flex; gap:0.5rem; min-width:0; overflow:hidden;"></div>
-      <a href="/request-a-quote.html" style="flex-shrink:0; background:#f97c53; color:#fff; font-weight:700; font-size:0.78rem; padding:0.45rem 1rem; border-radius:50px; text-decoration:none; white-space:nowrap;">Get Pricing &#x2192;</a>
+      <a href="/#get-preview" style="flex-shrink:0; background:#f97c53; color:#0B1C2B; font-weight:700; font-size:0.78rem; padding:0.45rem 1rem; border-radius:50px; text-decoration:none; white-space:nowrap;">Get a Preview &#x2192;</a>
     </div>
   </div>
 </div>

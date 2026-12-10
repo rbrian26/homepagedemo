@@ -237,7 +237,7 @@
       border-bottom: 1px solid rgba(9,111,156,0.08);
       padding: 1rem 3rem;
       position: sticky;
-      top: 72px;
+      top: var(--bss-nav-h, 80px);
       z-index: 50;
     }
     .controls-inner {
@@ -547,6 +547,7 @@
       footer { padding: 2rem 1.5rem; }
     }
   </style>
+  <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
 
@@ -575,18 +576,20 @@
 </div>
 
 <!-- ── NAV ── -->
-<nav id="main-nav">
-  <div class="nav-logo">
-    <a href="/"><img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" /></a>
-  </div>
-  <div class="nav-right">
-    <ul class="nav-links">
-      <li><a href="catalog.html">Catalog</a></li>
-      <li><a href="about-us.html">About</a></li>
-      <li><a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" class="nav-cta">Book a Call</a></li>
-    </ul>
-  </div>
-</nav>
+<header class="bss-header">
+  <nav class="bss-nav" id="main-nav" aria-label="Main">
+    <a class="bss-nav__logo" href="/" aria-label="Blue Seat Studios home">
+      <img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" width="77" height="52">
+    </a>
+    <div class="bss-nav__links">
+      <a href="/catalog">Courses</a>
+      <a href="/#culture-builder">Culture Builder</a>
+      <a href="/about-us">About</a>
+      <a href="/contact">Contact</a>
+    </div>
+    <a class="bss-btn bss-btn--primary bss-nav__cta" href="/#get-preview">Get a Preview</a>
+  </nav>
+</header>
 
 <!-- ── LIBRARY (shown after gate) ── -->
 <div id="library">
@@ -629,7 +632,7 @@
       </div>
       <div class="cta-actions">
         <a href="request-a-quote.html" class="btn-orange">Get a Quote →</a>
-        <a href="full_access.html" class="btn-ghost-white">Full Catalog Access →</a>
+        <a href="bundles.html" class="btn-ghost-white">Full Catalog Access →</a>
       </div>
     </div>
 
@@ -642,16 +645,21 @@
 
   </div>
 
-  <footer>
-    <div class="footer-logo"><img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" /></div>
-    <ul class="footer-links">
-      <li><a href="catalog.html?audience=workplace">Workplace</a></li>
-      <li><a href="catalog.html?audience=highered">Higher Ed</a></li>
-      <li><a href="catalog.html?audience=k12">K–12</a></li>
-      <li><a href="contact.html">Contact</a></li>
-    </ul>
-    <div class="copy">© 2025 Blue Seat Studios. All rights reserved.</div>
-  </footer>
+  <footer class="bss-footer">
+  <div class="bss-footer__inner">
+    <a class="bss-footer__logo" href="/" aria-label="Blue Seat Studios home">
+      <img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" width="66" height="44">
+    </a>
+    <div class="bss-footer__links">
+      <a href="/catalog">Courses</a>
+      <a href="/#culture-builder">Culture Builder</a>
+      <a href="/about-us">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+    </div>
+    <span class="bss-footer__copy">© 2026 Blue Seat Studios</span>
+  </div>
+</footer>
 </div>
 
 <script>
@@ -683,14 +691,6 @@
       "comingSoon": false,
       "comingSoonDate": "",
       "desc": "Equips your team to recognize early warning signs and act before situations escalate."
-    },
-    {
-      "id": "alcohol",
-      "title": "Alcohol Awareness",
-      "thumb": "img_bystander.png",
-      "comingSoon": true,
-      "comingSoonDate": "July 2026",
-      "desc": "Honest non-preachy alcohol education that meets students where they are."
     }
   ],
   "k12": [

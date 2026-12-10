@@ -1,17 +1,17 @@
 courseId,related1_id,related1_eyebrow,related2_id,related2_eyebrow,related3_id,related3_eyebrow
-shp,ta,Safety Culture,cy,Protect Your Organization,hr,For Managers
-ta,shp,Culture Builder,cy,Protect Your Organization,hr,For Managers
-ta-he,by-he,Safety Culture,shp-he,Healthy Relationships,mh-he,Student Wellbeing
-ta-k12,by-k12,Safety Culture,co-k12,Healthy Relationships,mh-k12,Student Wellbeing
-al,mh-he,Personal Growth,ta,Safety Culture,shp,Culture Builder
+shp,ta,Safety Culture,cy,Protect Your Organization,by-he,Bystander Skills
+ta,shp,Respectful Workplaces,cy,Protect Your Organization,,
+ta-he,by-he,Safety Culture,shp,Respectful Campuses,al,Student Wellbeing
+ta-k12,by-k12,Safety Culture,co-k12,Healthy Relationships,bf-k12,Teaching Fairness
+al,ta-he,Safety Culture,by-he,Bystander Skills,shp,Respectful Campuses
 hr,mh-he,Personal Growth,ta,Safety Culture,shp,Culture Builder
 mh-k12,co-k12,Healthy Friendships,by-k12,Safety Culture,bf-k12,New!
 mh-he,ta,Safety Culture,t9-he,Laws and Reporting,by-he,Safety Culture
 co-k12,bf-k12,Teaching Fairness,by-k12,Safety Culture,,
 shp-he,t9-he,Laws and Reporting,by-he,Safety Culture,ta,New!
 t9-he,by-he,Safety Culture,shp-he,Healthy Relationships,ta,New!
-by-he,shp-he,Healthy Relationships,t9-he,Safety and Compliance,ta,New!
+by-he,shp,Healthy Relationships,ta-he,Safety Culture,al,Student Wellbeing
 by-k12,co-k12,Healthy Friendships,bf-k12,Teaching Fairness,,
 sg,ta,Safety Culture,hr,Workplace Culture,shp,Workplace Safety
-cy,ta,Safety Culture,hr,Workplace Culture,sg,Workplace Safety
+cy,ta,Safety Culture,shp,Respectful Workplaces,,
 bf-k12,co-k12,Healthy Friendships,by-k12,Safety Culture,,

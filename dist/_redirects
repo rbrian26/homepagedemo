@@ -1,0 +1,45 @@
+# Cloudflare redirects (copied into dist/ by build.js).
+# Old preorder / coming-soon pages and hidden courses send people to the catalog.
+
+# Courses that are now live: send to their real course pages
+/coming-soon-cy            /course-cy        301
+/coming-soon-cy.html       /course-cy        301
+/coming-soon-al            /course-al        301
+/coming-soon-al.html       /course-al        301
+/coming-soon-alcohol       /course-al        301
+/coming-soon-alcohol.html  /course-al        301
+/course-alcohol            /course-al        301
+/course-alcohol.html       /course-al        301
+
+# Duplicate of the Sexual Harassment Prevention page
+/course-sexual-harassment-prevention       /course-shp   301
+/course-sexual-harassment-prevention.html  /course-shp   301
+
+# Older packages page, replaced by /bundles
+/full_access               /bundles          301
+/full_access.html          /bundles          301
+
+# Preorder and every other coming-soon page
+/preorder                  /catalog          301
+/preorder.html             /catalog          301
+/coming-soon-*             /catalog          301
+
+# Hidden courses
+/course-sg                 /catalog          302
+/course-sg.html            /catalog          302
+/course-hr                 /catalog          302
+/course-hr.html            /catalog          302
+/course-hrfund             /catalog          302
+/course-hrfund.html        /catalog          302
+/course-mh                 /catalog          302
+/course-mh.html            /catalog          302
+/course-mh-he              /catalog          302
+/course-mh-he.html         /catalog          302
+/course-mh-k12             /catalog          302
+/course-mh-k12.html        /catalog          302
+/course-t9-he              /catalog          302
+/course-t9-he.html         /catalog          302
+/course-shp-he             /catalog          302
+/course-shp-he.html        /catalog          302
+/course-co-he              /catalog          302
+/course-co-he.html         /catalog          302

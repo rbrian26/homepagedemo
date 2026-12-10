@@ -58,8 +58,7 @@
 
     /* ── MAIN LAYOUT ── */
     .page-wrap {
-      padding-top: 78px;
-      min-height: calc(100vh - 78px);
+      min-height: calc(100vh - 80px);
       display: grid;
       grid-template-columns: 380px 1fr;
     }
@@ -128,37 +127,7 @@
 <body>
 
 <!-- ══ NAV ══ -->
-<nav>
-  <div class="nav-logo">
-    <a href="/"><img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" /></a>
-  </div>
-  <div class="nav-right">
-    <ul class="nav-links">
-      <li><a href="/catalog.html">Catalog</a></li>
-      <li><a href="/workplace.html">Workplace</a></li>
-      <li><a href="/highered.html">Higher Ed</a></li>
-      <li><a href="/k12.html">K–12</a></li>
-      <li><a href="/about-us.html">About Us</a></li>
-      <li><a href="/contact.html">Contact Us</a></li>
-      <li><a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" class="nav-cta">Book a Call</a></li>
-    </ul>
-    <button class="nav-hamburger" onclick="document.getElementById('vendor-mobile-menu').classList.add('open')" aria-label="Open menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</nav>
-
-<!-- MOBILE MENU -->
-<div class="nav-mobile-menu" id="vendor-mobile-menu">
-  <button class="nav-mobile-close" onclick="document.getElementById('vendor-mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
-  <a href="/catalog.html">Catalog</a>
-  <a href="/workplace.html">Workplace</a>
-  <a href="/highered.html">Higher Ed</a>
-  <a href="/k12.html">K–12</a>
-  <a href="/about-us.html">About Us</a>
-  <a href="/contact.html">Contact Us</a>
-  <a href="https://calendly.com/rachelbrian" target="_blank" rel="noopener noreferrer" style="color: var(--orange);">Book a Call</a>
-</div>
+<!-- @nav -->
 
 <!-- ══ MAIN ══ -->
 <div class="page-wrap">
@@ -171,7 +140,7 @@
     </div>
     <p>Let us know what your team needs and we'll send it over!</p>
     <div class="img-wrap">
-      <img src="/assets/images/ui/we_host.png" alt="We Host It"
+      <img src="/assets/images/ui/we_host.png" alt=""
            onmouseenter="this.src='/assets/images/ui/we_host.gif'"
            onmouseleave="this.src='/assets/images/ui/we_host.png'">
     </div>
@@ -188,18 +157,7 @@
 </div>
 
 <!-- ══ FOOTER ══ -->
-<footer>
-  <div class="footer-logo">
-    <img src="/assets/images/logos/blue_seat_logo_final.png" alt="Blue Seat Studios" />
-  </div>
-  <ul class="footer-links">
-    <li><a href="/workplace.html">Workplace</a></li>
-    <li><a href="/highered.html">Higher Ed</a></li>
-    <li><a href="/k12.html">K–12</a></li>
-    <li><a href="/contact.html">Contact</a></li>
-  </ul>
-  <div>© 2025 Blue Seat Studios. All rights reserved.</div>
-</footer>
+<!-- @footer -->
 
 </body>
 </html>
