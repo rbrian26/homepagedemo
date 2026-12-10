@@ -230,6 +230,13 @@ function buildCoursePage(detail, catalog, relatedMap, videosByCourse) {
 
   const packagesHref = '/bundles';
 
+  // Breadcrumb: show the audience only when the course belongs to exactly one
+  const crumbNames = { workplace: 'Workplace', highered: 'Higher Ed', k12: 'K–12' };
+  const auds = ((catalogById[detail.id] || {}).audience || '').split('|').map(x => x.trim()).filter(Boolean);
+  const crumbHTML = auds.length === 1 && crumbNames[auds[0]]
+    ? `  <a href="/catalog?audience=${auds[0]}">${crumbNames[auds[0]]}</a>\n  <span class="breadcrumb-sep">›</span>\n`
+    : '';
+
   const output = readTemplate('course-page.html')
     .replace(/__PAGE_TITLE__/g,     detail.pageTitle)
     .replace(/__HERO_TITLE__/g,     detail.heroTitle)
@@ -245,6 +252,7 @@ function buildCoursePage(detail, catalog, relatedMap, videosByCourse) {
     .replace(/__DURATION_SEP__/g,    detail.duration ? '<span class="hero-audience-dot"></span>' : '')
     .replace(/__VIDEO_COUNT__/g,     detail.videoCount || '')
     .replace('__PACKAGES_HREF__',    packagesHref)
+    .replace('__BREADCRUMB_AUDIENCE__', crumbHTML)
     .replace('<!-- __COVERS_BULLETS__ -->', bullets)
     .replace('id="s-lessons"',             `id="s-lessons"${lessonsHTML ? '' : ' style="display:none"'}`)
     .replace('<!-- __LESSONS__ -->',        lessonsHTML)
