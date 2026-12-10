@@ -22,7 +22,6 @@
 # Preorder and every other coming-soon page
 /preorder                  /catalog          301
 /preorder.html             /catalog          301
-/coming-soon-*             /catalog          301
 
 # Hidden courses
 /course-sg                 /catalog          302
@@ -43,3 +42,6 @@
 /course-shp-he.html        /catalog          302
 /course-co-he              /catalog          302
 /course-co-he.html         /catalog          302
+
+# Every other old coming-soon page (splat rules go last)
+/coming-soon-*             /catalog          301

@@ -9,8 +9,13 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/ta-demo", "/ta-demo/*"]
+    "run_worker_first": ["/ta-demo", "/ta-demo/*", "/api/*"]
   },
+  // Secrets (set in the Cloudflare dashboard or with `wrangler secret put`, never in this file):
+  //   TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY  Get a Preview form bot check
+  //   RESEND_API_KEY, NOTIFY_FROM (optional)     email for the form and TA demo alerts
+  //   SESSION_SECRET, ADMIN_KEY, TA_DEMO_USERS   TA demo
+  // Local preview reads .dev.vars (git-ignored) instead.
   // TA demo dashboard log. Create with: npx wrangler kv namespace create DEMO_LOG, then paste the id
   "kv_namespaces": [{ "binding": "DEMO_LOG", "id": "35dc221ce5a9424d9c3270a28f7709f8" }],
   "compatibility_flags": [
