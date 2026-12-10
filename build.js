@@ -179,9 +179,15 @@ function buildCoursePage(detail, catalog, relatedMap, videosByCourse) {
     if (!title || !title.trim()) break;
     const pngSrc = `/assets/images/courses/${imgPrefix}_${i}.png`;
     const gifSrc = `/assets/images/courses/${imgPrefix}_${i}.gif`;
+    // Only show a lesson thumbnail when the image file actually exists
+    const hasPng = fs.existsSync(path.join(__dirname, 'assets', 'images', 'courses', `${imgPrefix}_${i}.png`));
+    const hasGif = fs.existsSync(path.join(__dirname, 'assets', 'images', 'courses', `${imgPrefix}_${i}.gif`));
+    const hover = hasPng && hasGif
+      ? ` onmouseenter="var img=this.querySelector('.lesson-thumb');if(img)img.src='${gifSrc}';" onmouseleave="var img=this.querySelector('.lesson-thumb');if(img)img.src='${pngSrc}';"`
+      : '';
     lessonsHTML += `
-      <div class="lesson-item" onmouseenter="var img=this.querySelector('.lesson-thumb');if(img)img.src='${gifSrc}';" onmouseleave="var img=this.querySelector('.lesson-thumb');if(img)img.src='${pngSrc}';">
-        <img class="lesson-thumb" src="${pngSrc}" data-png="${pngSrc}" data-gif="${gifSrc}" alt="" onerror="this.style.display='none'">
+      <div class="lesson-item"${hover}>
+        ${hasPng ? `<img class="lesson-thumb" src="${pngSrc}" alt="" onerror="this.style.display='none'">` : ''}
         <div class="lesson-num">${i}</div>
         <div class="lesson-text">
           <div class="lesson-title">${title}</div>

@@ -534,20 +534,28 @@
 
   function renderTurnstile() {
     if (!siteKey || !window.turnstile || widgetId !== null) return;
-    widgetId = window.turnstile.render('#ts-box', { sitekey: siteKey, appearance: 'interaction-only', action: 'preview' });
+    widgetId = window.turnstile.render('#ts-box', {
+      sitekey: siteKey, appearance: 'interaction-only', action: 'preview',
+      'error-callback': function (code) {
+        console.warn('Turnstile error', code);
+        setStatus('The bot check couldn’t load (code ' + code + '). Please refresh the page and try again, or email licensing@blueseatstudios.com.', true);
+        return true;
+      },
+      'expired-callback': function () { if (window.turnstile) window.turnstile.reset(widgetId); }
+    });
   }
   // Load the Turnstile script once the form is near the screen.
   function loadTurnstile() {
     if (loadTurnstile.done) return; loadTurnstile.done = true;
     fetch('/api/preview/config').then(function (r) { return r.json(); }).then(function (c) {
       siteKey = c.siteKey || '';
-      if (!siteKey) return;
+      if (!siteKey) { setStatus('The form isn’t set up yet. Please email licensing@blueseatstudios.com.', true); return; }
       window.onTurnstileReady = renderTurnstile;
       var s = document.createElement('script');
       s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady';
       s.async = true; s.defer = true;
       document.head.appendChild(s);
-    }).catch(function () {});
+    }).catch(function () { setStatus('We couldn’t load the bot check. Please refresh the page and try again.', true); });
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es, obs) { if (es.some(function (e) { return e.isIntersecting; })) { loadTurnstile(); obs.disconnect(); } }, { rootMargin: '600px' }).observe(form);
