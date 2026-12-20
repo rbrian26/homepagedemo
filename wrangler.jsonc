@@ -18,6 +18,8 @@
   // Local preview reads .dev.vars (git-ignored) instead.
   // TA demo dashboard log. Create with: npx wrangler kv namespace create DEMO_LOG, then paste the id
   "kv_namespaces": [{ "binding": "DEMO_LOG", "id": "35dc221ce5a9424d9c3270a28f7709f8" }],
+  // ATAP daily digest: 11:00 and 12:00 UTC are 7 AM Eastern in summer and winter; the code sends only at 7 AM Eastern
+  "triggers": { "crons": ["0 11 * * *", "0 12 * * *"] },
   "compatibility_flags": [
     "nodejs_compat"
   ]

@@ -88,8 +88,7 @@ async function atapEntry(ctx) {
   const name = clip('name', 120), org = clip('org', 160), email = clip('email', 200).toLowerCase();
   if (f.get('website') || !name || !org || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return html(atapPage({ err: 'Please fill in your name, organization, and email.', name, org, email }), 400);
   const id = await atapId(email);
-  const known = env.DEMO_LOG && await env.DEMO_LOG.get('atap:' + id, 'json');
-  await record(ctx, 'atap', { name, org }, { email, tag: 'ATAP', detail: known ? 'Came back (same email)' : 'Signed up' });
+  await atapVisit(env, { n: name, o: org, m: id, em: email }); // one KV write covers the sign-up and the visit (free-plan write budget)
   return new Response(null, { status: 303, headers: { Location: '/ta-demo/', 'Set-Cookie': await atapCookie(env, { name, org, email, id }) } });
 }
 
@@ -291,17 +290,22 @@ export async function onRequest(ctx) {
   if (sub === '/_me') return json({ name: ses.n, org: ses.o });
   if (sub === '/_event' && request.method === 'POST') {
     const b = await request.json().catch(() => ({}));
+    if (ses.a === 'atap' && String(b.type || 'play') === 'play') return json({ ok: true }); // ATAP plays are kept in the visitor record (/_progress)
     await record(ctx, String(b.type || 'play').slice(0, 20), { name: ses.n, org: ses.o }, { detail: String(b.detail || '').slice(0, 200), ...(ses.a === 'atap' ? { email: ses.em, tag: 'ATAP' } : {}) });
     return json({ ok: true });
   }
-  if (sub === '/_progress' && request.method === 'POST') { // how far into each video; stored for ATAP visitors only
+  if (sub === '/_progress' && request.method === 'POST') { // how far into each video, batched by the page; stored for ATAP visitors only
     const b = await request.json().catch(() => ({}));
-    const video = String(b.video || '').slice(0, 160), pct = Math.max(0, Math.min(100, Math.round(Number(b.pct) || 0)));
-    if (ses.a === 'atap' && ses.m && video && env.DEMO_LOG) {
+    const batch = b.videos && typeof b.videos === 'object' ? b.videos : { [b.video]: b.pct };
+    const got = Object.entries(batch).filter(([v]) => v && v !== 'undefined').slice(0, 20)
+      .map(([v, p]) => [String(v).slice(0, 160), Math.max(0, Math.min(100, Math.round(Number(p) || 0)))]);
+    if (ses.a === 'atap' && ses.m && got.length && env.DEMO_LOG) {
       const now = new Date().toISOString();
       const r = (await env.DEMO_LOG.get('atap:' + ses.m, 'json')) || { name: ses.n, org: ses.o, email: ses.em, first: now, last: now, visits: 1, videos: {} };
-      const v = r.videos?.[video];
-      if (!v || pct > v.pct) await env.DEMO_LOG.put('atap:' + ses.m, JSON.stringify({ ...r, videos: { ...r.videos, [video]: { pct, t: now } } }));
+      const videos = { ...r.videos };
+      let changed = false;
+      for (const [v, pct] of got) if (!videos[v] || pct > videos[v].pct) { videos[v] = { pct, t: now }; changed = true; }
+      if (changed) await env.DEMO_LOG.put('atap:' + ses.m, JSON.stringify({ ...r, videos })); // one write per batch, only when something moved forward
     }
     return json({ ok: true });
   }

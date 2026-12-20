@@ -1,4 +1,5 @@
 import { onRequest } from '../functions/ta-demo/_middleware.js';
+import { atapDigest, digestRows, digestEmail } from '../functions/ta-demo/_digest.js';
 import assert from 'node:assert';
 
 const store = new Map();
@@ -88,4 +89,42 @@ r = await run('/ta-demo/', { headers: { Cookie: ac2 } }); assert.equal(r.status,
 r = await run('/ta-demo/', { headers: { Cookie: cookie } }); assert.equal(await r.text(), 'PROTECTED', 'regular logins unaffected by ATAP end');
 delete env.ATAP_END;
 r = await run('/ta-demo/_admin', form({ key: 'adm', action: 'atap-delete', id: [...store.keys()].find((x) => x.startsWith('atap:')).slice(5) })); assert.equal(r.status, 303); assert.ok(!atapRec(), 'removed');
+
+// --- storage writes for a typical booth visitor (free plan: 1,000 writes a day)
+let writes = 0;
+const put0 = env.DEMO_LOG.put; env.DEMO_LOG.put = async (...x) => { writes++; return put0(...x); };
+r = await run('/ta-demo/atap', form({ name: 'Booth Visitor', org: 'Some Agency', email: 'booth@agency.gov' })); const bc = r.headers.get('Set-Cookie').split(';')[0];
+assert.equal(writes, 1, 'sign-up is one write');
+await run('/ta-demo/', { headers: { Cookie: bc } }); await tick(); assert.equal(writes, 1, 'landing on the page adds no write');
+await run('/ta-demo/_event', { method: 'POST', headers: { Cookie: bc }, body: JSON.stringify({ type: 'play', detail: 'Series: Intro' }) }); assert.equal(writes, 1, 'ATAP play events are not written separately');
+const prog = (videos) => run('/ta-demo/_progress', { method: 'POST', headers: { Cookie: bc }, body: JSON.stringify({ videos }) });
+await prog({ 'Series: Intro': 50 }); await prog({ 'Series: Intro': 100, 'Series: Pathway': 35 }); await prog({ 'Series: Intro': 100, 'Series: Pathway': 35 });
+assert.equal(writes, 3, 'one write per batch, none when nothing moved forward');
+a = atapRec(); assert.equal(a.videos['Series: Intro'].pct, 100); assert.equal(a.videos['Series: Pathway'].pct, 35); assert.equal(a.visits, 1);
+env.DEMO_LOG.put = put0;
+
+// --- daily digest
+const NOW = Date.parse('2027-01-15T12:00:00Z'); // 7 AM Eastern (EST)
+const iso = (h) => new Date(NOW - h * 3600e3).toISOString();
+const recs = [
+  { name: 'New Person', org: 'A', email: 'new@a.org', first: iso(5), last: iso(5), visits: 1, videos: { 'Series: Intro': { pct: 50, t: iso(4) } } },
+  { name: 'Back Person', org: 'B', email: 'back@b.org', first: iso(72), last: iso(2), visits: 3, videos: { 'Series: Old': { pct: 100, t: iso(70) }, 'Series: Pathway': { pct: 75, t: iso(2) } } },
+  { name: 'Quiet Person', org: 'C', email: 'quiet@c.org', first: iso(100), last: iso(50), visits: 2, videos: {} },
+];
+let d = digestRows(recs, NOW);
+assert.deepEqual(d.fresh.map((x) => x.email), ['new@a.org']); assert.deepEqual(d.back.map((x) => x.email), ['back@b.org']);
+assert.deepEqual(d.back[0].recent.map(([v]) => v), ['Series: Pathway'], 'only videos from the last 24 hours');
+const mail = digestEmail(d, NOW, { adminUrl: 'https://blueseatstudios.com/ta-demo/_admin?only=atap' });
+assert.equal(mail.subject, 'ATAP demo: 1 new, 1 returning'); assert.ok(mail.text.indexOf('NEW SIGN-UPS') < mail.text.indexOf('RETURNING') && mail.text.includes('Series: Pathway (75%)') && mail.html.includes('_admin?only=atap'));
+const sent = []; const fetch0 = globalThis.fetch;
+globalThis.fetch = async (u, o) => { sent.push(JSON.parse(o.body)); return new Response('{}', { status: 200 }); };
+const kvWith = (list) => ({ list: async () => ({ keys: list.map((_, i) => ({ name: 'atap:' + i })) }), get: async (k) => list[Number(k.slice(5))] });
+const denv = { RESEND_API_KEY: 'k', DEMO_LOG: kvWith(recs) };
+assert.equal(await atapDigest(denv, { now: new Date(NOW) }), 'sent'); assert.deepEqual(sent[0].to, ['rachel@blueseatstudios.com', 'sydney@blueseatstudios.com']);
+assert.equal(await atapDigest(denv, { now: new Date(NOW + 3600e3) }), 'not-7am', 'the other cron (8 AM EST) skips');
+assert.equal(await atapDigest(denv, { now: new Date(Date.parse('2027-06-01T11:00:00Z')) }), 'ended', 'stops after April 1, 2027');
+assert.equal(await atapDigest(denv, { now: new Date(Date.parse('2027-04-01T11:00:00Z')) }), 'quiet', 'April 1 (EDT, 11:00 UTC = 7 AM) still runs; nothing recent here');
+assert.equal(await atapDigest({ RESEND_API_KEY: 'k', DEMO_LOG: kvWith([recs[2]]) }, { now: new Date(NOW) }), 'quiet', 'no email on quiet days');
+assert.equal(sent.length, 1, 'only one email sent');
+globalThis.fetch = fetch0;
 console.log('all middleware tests passed');
