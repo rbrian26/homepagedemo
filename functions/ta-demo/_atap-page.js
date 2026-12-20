@@ -40,15 +40,15 @@ ${ended ? `  <h1>Thanks for stopping by from ATAP</h1>
     <label for="o">Organization</label><input id="o" name="org" required maxlength="160" autocomplete="organization">
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button type="submit">Request access</button>
-  </form>` : `  <h1>Welcome from ATAP</h1>
-  <p>Great to meet you at the conference. Tell us who you are and you'll go straight into the full Threat Assessment preview: the seven-video training, the Campus Culture Builder series, and licensing options.</p>
+  </form>` : `  <h1>Thanks for stopping by!</h1>
+  <p>It was great to meet you in Orlando. Pop in your info and watch the whole series, whenever you have a few minutes.</p>
   ${err ? `<div class="err">${esc(err)}</div>` : ''}
   <form method="post" action="/ta-demo/atap">
     <label for="n">Name</label><input id="n" name="name" required maxlength="120" autocomplete="name" value="${esc(name)}" autofocus>
     <label for="o">Organization</label><input id="o" name="org" required maxlength="160" autocomplete="organization" value="${esc(org)}">
     <label for="e">Email</label><input id="e" name="email" type="email" required maxlength="200" autocomplete="email" value="${esc(email)}">
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button type="submit">Get instant access</button>
+    <button type="submit">Start watching</button>
   </form>
   <p class="fine">ATAP access is open through March 31, 2027.</p>`}
 </main></body></html>`;

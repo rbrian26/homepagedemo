@@ -46,11 +46,13 @@ button.price{cursor:pointer}button.price.on{border-color:var(--blue)}
 .ep:hover{border-color:var(--line)}.ep.on{border-color:var(--blue)}
 .ep .n{flex:none;font-size:12px;font-weight:700;color:var(--blue)}
 .ep b{font-size:14px;line-height:1.25}
-.shorts{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;margin-top:14px}
-.short{flex:none;width:160px;aspect-ratio:9/16;border-radius:18px;position:relative;overflow:hidden;color:#fff;scroll-snap-align:start;background-size:cover;background-position:center;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
-.short .t{position:absolute;left:10px;right:10px;bottom:12px;background:#fff;color:var(--blue-d);border-radius:10px;padding:7px 10px;font-weight:700;font-size:14px;line-height:1.2;text-align:center}
-.short .soon{position:absolute;left:50%;transform:translateX(-50%);top:10px;white-space:nowrap;background:var(--orange);color:#fff;text-align:center;font-weight:700;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.short{cursor:default}
+.menu{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu li{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 14px}
+.menu .th{flex:none;width:40px;aspect-ratio:9/16;border-radius:8px;background-size:cover;background-position:center}
+.menu .tx{flex:1;min-width:0}.menu .tx b{display:block;font-size:15px;color:var(--blue-d);line-height:1.25}.menu .tx span{display:block;color:var(--soft);font-size:13px;line-height:1.4}
+.menu .watch{font:inherit;font-weight:700;font-size:12px;border:0;border-radius:999px;background:var(--orange);color:#fff;padding:6px 14px;cursor:pointer}
+.menu .vp{flex-basis:100%}.menu .vp iframe{display:block;width:100%;max-width:280px;aspect-ratio:9/16;border:0;border-radius:12px}
+.next{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:18px}.next p{margin:0;font-weight:600}.next .cta{margin-top:0}
 .g0{background-image:linear-gradient(160deg,#096f9c,#064e6e)}.g1{background-image:linear-gradient(160deg,#f97c53,#c4502a)}.g2{background-image:linear-gradient(160deg,#2b9bcc,#096f9c 60%,#053b55)}.g3{background-image:linear-gradient(160deg,#ff9a78,#096f9c)}.g4{background-image:linear-gradient(160deg,#064e6e,#f97c53)}
 @media(min-width:700px){.split{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center}}
 .split .tile{margin-bottom:0}.split .tiles{flex-direction:column}
@@ -68,7 +70,7 @@ dialog::backdrop{background:rgba(6,78,110,.5)}
 dialog label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
 dialog input{width:100%;font:inherit;padding:12px 14px;border:2px solid #d3e3ec;border-radius:12px;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;z-index:50;display:none}
-@media(max-width:640px){header.hd{padding:12px 16px;gap:14px;flex-wrap:wrap}header.hd img{height:44px}.hd .titles{padding-left:14px}.hd .t1{font-size:17px}.hd .t2{display:none}.hd .pill{display:none}.eps,.dash .two{grid-template-columns:1fr}.page{padding:20px 16px}}
+@media(max-width:640px){header.hd{padding:12px 16px;gap:14px;flex-wrap:wrap}header.hd img{height:44px}.hd .titles{padding-left:14px}.hd .t1{font-size:17px}.hd .t2{display:none}.hd .pill{display:none}.eps,.dash .two,.menu{grid-template-columns:1fr}.page{padding:20px 16px}}
   .poster.has-img{background-size:cover;background-position:center}.poster.has-img .ttl{display:none}
 .poster.has-img .num{opacity:1;color:#fff;-webkit-text-stroke:4px var(--blue);paint-order:stroke fill;left:22px;bottom:8px}
 .cap{font-weight:700;color:var(--blue-d);margin:10px 4px 0}
@@ -94,13 +96,13 @@ sup{font-size:.55em;line-height:0;vertical-align:super;font-weight:700}
   <section class="panel" id="culture">
     <h2><i>02</i> <span id="cultTitle">Campus Culture Builder: Safety</span></h2>
     <p>The Campus Culture Builder video series: short vertical videos made for Instagram Stories, Reels, campus monitors and your website, available all term (5 per pack).</p>
-    <div class="shorts" id="shorts"></div>
     <div class="tiles">
       <div class="price"><b>Fall pack</b><span>5 videos</span></div>
       <div class="price"><b>Spring pack</b><span>5 videos</span></div>
       <div class="price"><b>Fall + Spring</b><span>10 videos</span></div>
     </div>
-    <p class="fine" style="margin:10px 0 0">Preview placeholders. Final art and captions are produced for your campus.</p>
+    <ul class="menu" id="shorts"></ul>
+    <div class="next"><p>New shorts release through the year. Want to see what&rsquo;s next for your campus?</p><a class="cta" id="cultChat" href="https://calendly.com/rachelbrian" target="_blank" rel="noopener">Let&rsquo;s chat</a></div>
   </section>
 
   <section class="panel" id="license">
@@ -160,13 +162,13 @@ const CONFIG = {
   ],
   culture: {
     title: 'Campus Culture Builder: Safety',   // from the U of A proposal
-    // img: path to a vertical image (9:16) for each short; vimeo optional
+    // img: a vertical (9:16) thumbnail; blurb: the one-line description; vimeo optional (adds a Watch button)
     shorts: [
-      { title: 'Stalking', img: '/ta-demo/img/short-2.jpg', vimeo: '' },
-      { title: 'Reporting', img: '/ta-demo/img/short-1.jpg', vimeo: '' },
-      { title: 'Sextortion', img: '/ta-demo/img/short-3.jpg', vimeo: '' },
-      { title: 'Help a Friend', img: '/ta-demo/img/short-6.jpg', vimeo: '' },
-      { title: 'Red Flags', img: '/ta-demo/img/short-5.jpg', vimeo: '' },
+      { title: 'Stalking', blurb: 'What stalking looks like and where to get help.', img: '/ta-demo/img/short-2.jpg', vimeo: '' },
+      { title: 'Reporting', blurb: 'How to share a concern, and what happens next.', img: '/ta-demo/img/short-1.jpg', vimeo: '' },
+      { title: 'Sextortion', blurb: 'Spotting sextortion and what to do if it happens.', img: '/ta-demo/img/short-3.jpg', vimeo: '' },
+      { title: 'Help a Friend', blurb: 'Simple ways to support a friend who is struggling.', img: '/ta-demo/img/short-6.jpg', vimeo: '' },
+      { title: 'Red Flags', blurb: 'Warning signs worth noticing, and who to tell.', img: '/ta-demo/img/short-5.jpg', vimeo: '' },
     ],
   },
   license: { title: 'The Pathway to Violence', vimeo: '1140879819?h=98f44ae779' },
@@ -248,19 +250,21 @@ CONFIG.series.forEach((s, i) => {
 });
 showEp(0);
 
-/* vertical shorts */
-$('#shorts').innerHTML = '';
+/* culture builder: compact list of topics; only topics with a video get a Watch button */
+$('#cultChat').href = CONFIG.calendly;
 CONFIG.culture.shorts.forEach((s, i) => {
-  const b = document.createElement('button'); b.type = 'button';
-  b.className = `short g${i % 5}`;
-  if (s.img) b.style.backgroundImage = `url("${s.img}")`;
-  b.innerHTML = `<span class="soon">Coming Spring 2027</span><span class="t">${esc(s.title)}</span>`;
-  b.onclick = () => {
-    if (!s.vimeo) return toast('Preview coming soon');
-    b.innerHTML = `<iframe src="${embed(s.vimeo)}" allow="autoplay; fullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0" title="${esc(s.title)}"></iframe>`;
-    track('play', `Short: ${s.title}`); watchProgress(b.firstChild, `Short: ${s.title}`);
-  };
-  $('#shorts').appendChild(b);
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="th g${i % 5}"${s.img ? ` style="background-image:url('${esc(s.img)}')"` : ''}></span><span class="tx"><b>${esc(s.title)}</b>${s.blurb ? `<span>${esc(s.blurb)}</span>` : ''}</span>`;
+  if (s.vimeo) {
+    const w = Object.assign(document.createElement('button'), { type: 'button', className: 'watch', textContent: 'Watch' });
+    w.onclick = () => {
+      const d = document.createElement('div'); d.className = 'vp';
+      d.innerHTML = `<iframe src="${embed(s.vimeo)}" allow="autoplay; fullscreen" title="${esc(s.title)}"></iframe>`;
+      w.replaceWith(d); track('play', `Short: ${s.title}`); watchProgress(d.firstChild, `Short: ${s.title}`);
+    };
+    li.appendChild(w);
+  }
+  $('#shorts').appendChild(li);
 });
 
 /* licensing */

@@ -56,7 +56,7 @@ r = await run('/ta-demo/_login', { method: 'POST', headers: { 'CF-Connecting-IP'
 // --- ATAP conference entry
 const tick = () => new Promise((res) => setTimeout(res, 20)); // lets waitUntil work finish
 const atapRec = () => { const k = [...store.keys()].find((x) => x.startsWith('atap:')); return k && JSON.parse(store.get(k)); };
-r = await run('/ta-demo/atap'); assert.equal(r.status, 200); assert.ok((await r.text()).includes('Welcome from ATAP'), 'ATAP page is public');
+r = await run('/ta-demo/atap'); assert.equal(r.status, 200); const t0 = await r.text(); assert.ok(t0.includes('Thanks for stopping by!') && t0.includes('Start watching'), 'ATAP page is public');
 r = await run('/ta-demo/atap', form({ name: 'Sam Ortiz', org: 'Metro College', email: '' })); assert.equal(r.status, 400, 'email required');
 r = await run('/ta-demo/atap', form({ name: 'Bot', org: 'X', email: 'b@x.edu', website: 'spam' })); assert.equal(r.status, 400, 'honeypot');
 r = await run('/ta-demo/atap', form({ name: 'Sam Ortiz', org: 'Metro College', email: ' Sam@Metro.edu ' })); assert.equal(r.status, 303); assert.equal(r.headers.get('Location'), '/ta-demo/');
