@@ -180,6 +180,19 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const track = (type, detail) => fetch('/ta-demo/_event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, detail }) }).catch(() => {});
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), 2600); };
 const embed = (v) => `https://player.vimeo.com/video/${v}${v.includes('?') ? '&' : '?'}autoplay=1&dnt=1`;
+/* how far each video was watched (0/25/50/75/100%); the server keeps it for ATAP visitors only */
+let vimeoApi;
+const loadVimeo = () => (vimeoApi ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://player.vimeo.com/api/player.js'; s.onload = () => ok(window.Vimeo); s.onerror = no; document.head.appendChild(s); }));
+function watchProgress(iframe, video) {
+  let sent = -1;
+  const send = (pct) => { if (pct <= sent) return; sent = pct; fetch('/ta-demo/_progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ video, pct }), keepalive: true }).catch(() => {}); };
+  loadVimeo().then((V) => {
+    const p = new V.Player(iframe);
+    p.on('play', () => send(0));
+    p.on('timeupdate', (d) => { const m = [100, 75, 50, 25].find((x) => d.percent * 100 >= (x === 100 ? 98 : x)); if (m) send(m); });
+    p.on('ended', () => send(100));
+  }).catch(() => {});
+}
 
 /* header / footer wiring */
 const logo = $('#logo'); logo.src = CONFIG.logo; logo.onerror = () => logo.replaceWith(Object.assign(document.createElement('span'), { textContent: 'Blue Seat Studios' }));
@@ -215,7 +228,7 @@ function poster(item, n, label) {
     if (!item.vimeo) return toast('Video not connected yet');
     const d = document.createElement('div'); d.className = 'player';
     d.innerHTML = `<iframe src="${embed(item.vimeo)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(plain(item.title))}"></iframe>`;
-    b.replaceWith(d); track('play', `${label}: ${plain(item.title)}`);
+    b.replaceWith(d); track('play', `${label}: ${plain(item.title)}`); watchProgress(d.firstChild, `${label}: ${plain(item.title)}`);
   };
   return b;
 }
@@ -245,7 +258,7 @@ CONFIG.culture.shorts.forEach((s, i) => {
   b.onclick = () => {
     if (!s.vimeo) return toast('Preview coming soon');
     b.innerHTML = `<iframe src="${embed(s.vimeo)}" allow="autoplay; fullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0" title="${esc(s.title)}"></iframe>`;
-    track('play', `Short: ${s.title}`);
+    track('play', `Short: ${s.title}`); watchProgress(b.firstChild, `Short: ${s.title}`);
   };
   $('#shorts').appendChild(b);
 });

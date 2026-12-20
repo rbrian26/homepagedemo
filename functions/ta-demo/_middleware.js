@@ -6,10 +6,13 @@
 //   RESEND_API_KEY  (optional) for email alerts;  NOTIFY_TO, NOTIFY_FROM
 // KV binding (optional but needed for the dashboard): DEMO_LOG
 import { loginPage } from './_login-page.js';
+import { atapPage } from './_atap-page.js';
 
 const COOKIE = 'ta_session';
 const DAYS = 14;
 const enc = new TextEncoder();
+const ATAP_END = '2027-03-31T23:59:59-04:00'; // ATAP conference access: through March 31, 2027 (US Eastern); env.ATAP_END overrides
+const VISIT_GAP = 30 * 60e3; // an ATAP visitor coming back after 30+ minutes counts as a new visit
 
 const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -54,6 +57,40 @@ async function findUser(env, pw) {
     if (userActive(u)) hit = { ...u, id };
   }
   return hit;
+}
+
+// ATAP visitors: one KV record per email (atap:<hash>), signed in by a session that carries a:'atap'
+const atapOpen = (env) => Date.now() <= Date.parse(env.ATAP_END || ATAP_END);
+const atapId = async (email) => hex(await sha('atap|' + norm(email)));
+async function atapCookie(env, p) {
+  const e = Date.parse(env.ATAP_END || ATAP_END) + 30 * 864e5; // outlives access, so an expired visitor sees the ATAP note rather than the password page
+  const payload = b64u(enc.encode(JSON.stringify({ n: p.name, o: p.org, a: 'atap', m: p.id, em: p.email, e })));
+  return `${COOKIE}=${payload}.${await sign(env.SESSION_SECRET, payload)}; Path=/ta-demo; Max-Age=${Math.max(0, Math.floor((e - Date.now()) / 1000))}; HttpOnly; Secure; SameSite=Lax`;
+}
+async function atapVisit(env, ses) {
+  const kv = env.DEMO_LOG;
+  if (!kv || !ses.m) return;
+  const r = await kv.get('atap:' + ses.m, 'json');
+  if (r && Date.now() - Date.parse(r.last) < VISIT_GAP) return;
+  const now = new Date().toISOString();
+  await kv.put('atap:' + ses.m, JSON.stringify({ first: now, videos: {}, ...r, name: ses.n, org: ses.o, email: ses.em, last: now, visits: (r?.visits || 0) + 1 }));
+}
+async function atapEntry(ctx) {
+  const { request, env } = ctx;
+  if (!atapOpen(env)) return html(atapPage({ ended: true }));
+  if (request.method !== 'POST') {
+    const ses = await readSession(env, request);
+    if (ses?.a === 'atap') return new Response(null, { status: 303, headers: { Location: '/ta-demo/' } }); // remembered on this device
+    return html(atapPage());
+  }
+  const f = await request.formData();
+  const clip = (k, n) => String(f.get(k) || '').trim().slice(0, n);
+  const name = clip('name', 120), org = clip('org', 160), email = clip('email', 200).toLowerCase();
+  if (f.get('website') || !name || !org || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return html(atapPage({ err: 'Please fill in your name, organization, and email.', name, org, email }), 400);
+  const id = await atapId(email);
+  const known = env.DEMO_LOG && await env.DEMO_LOG.get('atap:' + id, 'json');
+  await record(ctx, 'atap', { name, org }, { email, tag: 'ATAP', detail: known ? 'Came back (same email)' : 'Signed up' });
+  return new Response(null, { status: 303, headers: { Location: '/ta-demo/', 'Set-Cookie': await atapCookie(env, { name, org, email, id }) } });
 }
 
 async function record(ctx, type, who, extra = {}) {
@@ -105,6 +142,11 @@ async function adminPage(ctx, url) {
   if (post && kv) {
     const act = String(post.get('action') || '');
     const clip = (k, n) => String(post.get(k) || '').trim().slice(0, n);
+    if (act === 'atap-delete') {
+      const aid = clip('id', 80).replace(/[^a-f0-9]/g, '');
+      if (aid) await kv.delete('atap:' + aid);
+      return new Response(null, { status: 303, headers: { Location: `${base}${post.get('only') ? '&only=atap' : ''}#atap` } });
+    }
     if (act === 'add') {
       const name = clip('name', 120), org = clip('org', 160), email = clip('email', 200);
       let expires = clip('expires', 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(expires)) expires = '';
@@ -125,15 +167,21 @@ async function adminPage(ctx, url) {
     return new Response(null, { status: 303, headers: { Location: `${base}#people` } });
   }
 
+  const only = url.searchParams.get('only') === 'atap';
+  const sort = url.searchParams.get('sort') === 'visits' ? 'visits' : 'recent';
   const rows = [];
   const logins2 = [];
+  const atap = [];
   if (kv) {
     const list = await kv.list({ prefix: 'evt:', limit: 1000 });
     const vals = await Promise.all(list.keys.map((k) => kv.get(k.name, 'json')));
-    rows.push(...vals.filter(Boolean).sort((a, b) => (a.t < b.t ? 1 : -1)));
+    rows.push(...vals.filter(Boolean).filter((r) => !only || r.tag === 'ATAP').sort((a, b) => (a.t < b.t ? 1 : -1)));
     const ul = await kv.list({ prefix: 'user:', limit: 1000 });
     const uv = await Promise.all(ul.keys.map(async (k) => { const v = await kv.get(k.name, 'json'); return v && { ...v, id: k.name.slice(5) }; }));
     logins2.push(...uv.filter(Boolean).sort((a, b) => ((a.created || '') < (b.created || '') ? 1 : -1)));
+    const al = await kv.list({ prefix: 'atap:', limit: 1000 });
+    const av = await Promise.all(al.keys.map(async (k) => { const v = await kv.get(k.name, 'json'); return v && { ...v, id: k.name.slice(5) }; }));
+    atap.push(...av.filter(Boolean).sort((a, b) => (sort === 'visits' ? (b.visits || 0) - (a.visits || 0) : 0) || ((a.last || '') < (b.last || '') ? 1 : -1)));
   }
   if (url.searchParams.get('format') === 'csv') {
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -157,6 +205,10 @@ async function adminPage(ctx, url) {
   const pf = (n) => esc(url.searchParams.get(n) || '');
   const origin = env.PUBLIC_URL || 'https://blueseatstudios.com';
   const secretUsers = users(env);
+  const view = `${base}${only ? '&only=atap' : ''}`;
+  const atapSection = `<h2 id="atap">ATAP visitors <span class="tag">ATAP</span></h2>
+<p>Sign-up link: <code>${esc(env.PUBLIC_URL || 'https://blueseatstudios.com')}/ta-demo/atap</code> · open through March 31, 2027 · Sort: ${sort === 'recent' ? '<b>Most recent visit</b>' : `<a href="${esc(view)}&sort=recent#atap">Most recent visit</a>`} · ${sort === 'visits' ? '<b>Most visits</b>' : `<a href="${esc(view)}&sort=visits#atap">Most visits</a>`}</p>
+<table><tr><th>Name</th><th>Organization</th><th>Email</th><th>First visit</th><th>Last visit</th><th>Visits</th><th>Videos watched</th><th></th></tr>${atap.map((p) => `<tr><td>${esc(p.name)} <span class="tag">ATAP</span></td><td>${esc(p.org)}</td><td>${esc(p.email)}</td><td>${esc(fmt(p.first))}</td><td>${esc(fmt(p.last))}</td><td>${p.visits || 0}</td><td>${Object.entries(p.videos || {}).sort((a, b) => (a[1].t < b[1].t ? 1 : -1)).map(([v, s]) => `${esc(v)} <b>${s.pct}%</b>`).join('<br>') || 'None yet'}</td><td><form class="inline" method="post" onsubmit="return confirm('Remove this ATAP visitor and their history?')"><input type="hidden" name="action" value="atap-delete">${only ? '<input type="hidden" name="only" value="1">' : ''}${hid(p.id)}<button class="btn sm red">Remove</button></form></td></tr>`).join('') || '<tr><td colspan=8>No ATAP visitors yet.</td></tr>'}</table>`;
 
   return html(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TA demo admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
@@ -174,16 +226,18 @@ label{display:block;font-size:12px;font-weight:700;color:#5a7685;margin-bottom:4
 .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:#e8f6ee;color:#1e7a45}.tag.off{background:#fdeee9;color:#b3402a}.tag.sec{background:#eef0f2;color:#5a7685}
 form.inline{display:inline;margin:0}.acts{white-space:nowrap}code{background:#eef5f9;padding:2px 6px;border-radius:6px}</style></head><body>
 <header><h1>Threat Assessment demo admin</h1></header><main>
-${cu ? `<div class="ok" id="invite"><b>Login created for ${esc(cu.name)} (${esc(cu.org)}).</b> Copy this invite email:<textarea id="inv" readonly>${esc(inviteText(cu, origin))}</textarea><button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('inv').value);this.textContent='Copied'">Copy invite</button></div>` : ''}
-<div class="stats"><div class="s"><b>${logins2.length + secretUsers.length}</b>logins</div><div class="s"><b>${logins.length}</b>sign-ins</div><div class="s"><b>${rows.filter((r) => r.type === 'play').length}</b>video plays</div><div class="s"><b>${rows.filter((r) => r.type === 'request').length}</b>access requests</div></div>
-<div class="card" id="add"><h2>Add a person</h2>${err ? `<div class="err">${esc(err)}</div>` : ''}${kv ? '' : '<div class="err">DEMO_LOG storage isn\'t connected, so logins can\'t be saved.</div>'}
+<p>View: ${only ? `<a href="${esc(base)}">Everyone</a> · <b>ATAP only</b>` : `<b>Everyone</b> · <a href="${esc(base)}&only=atap">ATAP only</a>`}</p>
+${!only && cu ? `<div class="ok" id="invite"><b>Login created for ${esc(cu.name)} (${esc(cu.org)}).</b> Copy this invite email:<textarea id="inv" readonly>${esc(inviteText(cu, origin))}</textarea><button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('inv').value);this.textContent='Copied'">Copy invite</button></div>` : ''}
+<div class="stats"><div class="s"><b>${logins2.length + secretUsers.length}</b>logins</div><div class="s"><b>${logins.length}</b>sign-ins</div><div class="s"><b>${rows.filter((r) => r.type === 'play').length}</b>video plays</div><div class="s"><b>${rows.filter((r) => r.type === 'request').length}</b>access requests</div><div class="s"><b>${atap.length}</b>ATAP visitors</div></div>
+${only ? '' : `<div class="card" id="add"><h2>Add a person</h2>${err ? `<div class="err">${esc(err)}</div>` : ''}${kv ? '' : '<div class="err">DEMO_LOG storage isn\'t connected, so logins can\'t be saved.</div>'}
 <form method="post" class="f"><input type="hidden" name="key" value="${esc(key)}"><input type="hidden" name="action" value="add">
 <div><label>Name</label><input name="name" value="${pf('name')}" required></div><div><label>School / organization</label><input name="org" value="${pf('org')}" required></div>
 <div><label>Email (optional)</label><input name="email" type="email" value="${pf('email')}"></div><div style="flex:0 0 170px"><label>Access ends (optional)</label><input name="expires" type="date"></div>
 <button class="btn">Create login</button></form></div>
 ${reqs.length ? `<h2>Access requests</h2><table><tr><th>Name</th><th>Organization</th><th>Email</th><th>Asked by</th><th></th></tr>${reqs.map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.org)}</td><td>${esc(r.email)}</td><td>${esc(r.referrer)}</td><td><a href="${esc(base)}&name=${encodeURIComponent(r.name || '')}&org=${encodeURIComponent(r.org || '')}&email=${encodeURIComponent(r.email || '')}#add">Create login</a></td></tr>`).join('')}</table>` : ''}
-<h2 id="people">People with access</h2><table><tr><th>Name</th><th>Organization</th><th>Status</th><th>Sign-ins</th><th>Plays</th><th>Last seen</th><th></th></tr>${logins2.map((u) => { const st = stat(u.name, u.org); const exp = u.expires && new Date(u.expires + 'T23:59:59') < new Date(); return `<tr><td>${esc(u.name)}</td><td>${esc(u.org)}</td><td>${u.revoked ? '<span class="tag off">Revoked</span>' : exp ? '<span class="tag off">Expired</span>' : '<span class="tag">Active</span>'}${u.expires ? `<br><small>ends ${esc(fmtD(u.expires))}</small>` : ''}</td><td>${st.logins}</td><td>${st.plays}</td><td>${esc(fmt(st.last))}</td><td class="acts"><a href="${esc(base)}&created=${u.id}#invite">Invite</a> <form class="inline" method="post"><input type="hidden" name="action" value="${u.revoked ? 'restore' : 'revoke'}">${hid(u.id)}<button class="btn sm ghost">${u.revoked ? 'Restore' : 'Revoke'}</button></form> <form class="inline" method="post" onsubmit="return confirm('Delete this login for good?')"><input type="hidden" name="action" value="delete">${hid(u.id)}<button class="btn sm red">Delete</button></form></td></tr>`; }).join('')}${secretUsers.map((u) => { const st = stat(u.name, u.org); return `<tr><td>${esc(u.name)}</td><td>${esc(u.org)}</td><td><span class="tag sec">Set in Cloudflare</span></td><td>${st.logins}</td><td>${st.plays}</td><td>${esc(fmt(st.last))}</td><td></td></tr>`; }).join('') || ''}${!logins2.length && !secretUsers.length ? '<tr><td colspan=7>No logins yet. Add one above.</td></tr>' : ''}</table>
-<h2>Activity <a href="${esc(base)}&format=csv">Download CSV</a></h2><table><tr><th>When</th><th>Event</th><th>Who</th><th>Detail</th></tr>${rows.slice(0, 300).map((r) => `<tr><td>${esc(fmt(r.t))}</td><td>${esc(r.type)}</td><td>${esc(r.name)}${r.org ? ' · ' + esc(r.org) : ''}${r.email ? '<br>' + esc(r.email) : ''}</td><td>${esc(r.detail)}</td></tr>`).join('') || '<tr><td colspan=4>Nothing yet</td></tr>'}</table>
+<h2 id="people">People with access</h2><table><tr><th>Name</th><th>Organization</th><th>Status</th><th>Sign-ins</th><th>Plays</th><th>Last seen</th><th></th></tr>${logins2.map((u) => { const st = stat(u.name, u.org); const exp = u.expires && new Date(u.expires + 'T23:59:59') < new Date(); return `<tr><td>${esc(u.name)}</td><td>${esc(u.org)}</td><td>${u.revoked ? '<span class="tag off">Revoked</span>' : exp ? '<span class="tag off">Expired</span>' : '<span class="tag">Active</span>'}${u.expires ? `<br><small>ends ${esc(fmtD(u.expires))}</small>` : ''}</td><td>${st.logins}</td><td>${st.plays}</td><td>${esc(fmt(st.last))}</td><td class="acts"><a href="${esc(base)}&created=${u.id}#invite">Invite</a> <form class="inline" method="post"><input type="hidden" name="action" value="${u.revoked ? 'restore' : 'revoke'}">${hid(u.id)}<button class="btn sm ghost">${u.revoked ? 'Restore' : 'Revoke'}</button></form> <form class="inline" method="post" onsubmit="return confirm('Delete this login for good?')"><input type="hidden" name="action" value="delete">${hid(u.id)}<button class="btn sm red">Delete</button></form></td></tr>`; }).join('')}${secretUsers.map((u) => { const st = stat(u.name, u.org); return `<tr><td>${esc(u.name)}</td><td>${esc(u.org)}</td><td><span class="tag sec">Set in Cloudflare</span></td><td>${st.logins}</td><td>${st.plays}</td><td>${esc(fmt(st.last))}</td><td></td></tr>`; }).join('') || ''}${!logins2.length && !secretUsers.length ? '<tr><td colspan=7>No logins yet. Add one above.</td></tr>' : ''}</table>`}
+${atapSection}
+<h2>Activity <a href="${esc(view)}&format=csv">Download CSV</a></h2><table><tr><th>When</th><th>Event</th><th>Who</th><th>Detail</th></tr>${rows.slice(0, 300).map((r) => `<tr><td>${esc(fmt(r.t))}</td><td>${esc(r.type)}${r.tag ? ` <span class="tag">${esc(r.tag)}</span>` : ''}</td><td>${esc(r.name)}${r.org ? ' · ' + esc(r.org) : ''}${r.email ? '<br>' + esc(r.email) : ''}</td><td>${esc(r.detail)}</td></tr>`).join('') || '<tr><td colspan=4>Nothing yet</td></tr>'}</table>
 </main></body></html>`);
 }
 
@@ -223,18 +277,35 @@ export async function onRequest(ctx) {
     return html(loginPage('<div class="ok">Thanks. We\'ll email you a password shortly.</div>'));
   }
 
+  if (sub === '/atap') return atapEntry(ctx);
+
   const ses = await readSession(env, request);
   if (!ses) return html(loginPage(), request.method === 'GET' && sub === '/' ? 200 : 401);
   if (ses.u && env.DEMO_LOG && !userActive(await env.DEMO_LOG.get('user:' + ses.u, 'json'))) {
     return html(loginPage('<div class="err">Your access has ended. Please contact licensing@blueseatstudios.com.</div>'), 401, { 'Set-Cookie': `${COOKIE}=; Path=/ta-demo; Max-Age=0; HttpOnly; Secure; SameSite=Lax` });
   }
+  if (ses.a === 'atap' && !atapOpen(env)) {
+    return html(atapPage({ ended: true }), 401, { 'Set-Cookie': `${COOKIE}=; Path=/ta-demo; Max-Age=0; HttpOnly; Secure; SameSite=Lax` });
+  }
 
   if (sub === '/_me') return json({ name: ses.n, org: ses.o });
   if (sub === '/_event' && request.method === 'POST') {
     const b = await request.json().catch(() => ({}));
-    await record(ctx, String(b.type || 'play').slice(0, 20), { name: ses.n, org: ses.o }, { detail: String(b.detail || '').slice(0, 200) });
+    await record(ctx, String(b.type || 'play').slice(0, 20), { name: ses.n, org: ses.o }, { detail: String(b.detail || '').slice(0, 200), ...(ses.a === 'atap' ? { email: ses.em, tag: 'ATAP' } : {}) });
     return json({ ok: true });
   }
+  if (sub === '/_progress' && request.method === 'POST') { // how far into each video; stored for ATAP visitors only
+    const b = await request.json().catch(() => ({}));
+    const video = String(b.video || '').slice(0, 160), pct = Math.max(0, Math.min(100, Math.round(Number(b.pct) || 0)));
+    if (ses.a === 'atap' && ses.m && video && env.DEMO_LOG) {
+      const now = new Date().toISOString();
+      const r = (await env.DEMO_LOG.get('atap:' + ses.m, 'json')) || { name: ses.n, org: ses.o, email: ses.em, first: now, last: now, visits: 1, videos: {} };
+      const v = r.videos?.[video];
+      if (!v || pct > v.pct) await env.DEMO_LOG.put('atap:' + ses.m, JSON.stringify({ ...r, videos: { ...r.videos, [video]: { pct, t: now } } }));
+    }
+    return json({ ok: true });
+  }
+  if (ses.a === 'atap' && sub === '/' && request.method === 'GET') ctx.waitUntil(atapVisit(env, ses).catch(() => {}));
 
   const res = await ctx.next();
   const out = new Response(res.body, res);
