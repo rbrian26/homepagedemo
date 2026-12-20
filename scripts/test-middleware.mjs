@@ -101,6 +101,8 @@ const prog = (videos) => run('/ta-demo/_progress', { method: 'POST', headers: { 
 await prog({ 'Series: Intro': 50 }); await prog({ 'Series: Intro': 100, 'Series: Pathway': 35 }); await prog({ 'Series: Intro': 100, 'Series: Pathway': 35 });
 assert.equal(writes, 3, 'one write per batch, none when nothing moved forward');
 a = atapRec(); assert.equal(a.videos['Series: Intro'].pct, 100); assert.equal(a.videos['Series: Pathway'].pct, 35); assert.equal(a.visits, 1);
+env.DEMO_LOG.put = async () => { throw new Error('KV put() limit exceeded for the day'); };
+r = await run('/ta-demo/atap', form({ name: 'Late Visitor', org: 'X', email: 'late@x.org' })); assert.equal(r.status, 303, 'over the write limit, ATAP visitors still get in');
 env.DEMO_LOG.put = put0;
 
 // --- daily digest

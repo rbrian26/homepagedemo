@@ -88,7 +88,7 @@ async function atapEntry(ctx) {
   const name = clip('name', 120), org = clip('org', 160), email = clip('email', 200).toLowerCase();
   if (f.get('website') || !name || !org || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return html(atapPage({ err: 'Please fill in your name, organization, and email.', name, org, email }), 400);
   const id = await atapId(email);
-  await atapVisit(env, { n: name, o: org, m: id, em: email }); // one KV write covers the sign-up and the visit (free-plan write budget)
+  await atapVisit(env, { n: name, o: org, m: id, em: email }).catch(() => {}); // one KV write covers sign-up and visit; if storage is over its daily limit, still let them in
   return new Response(null, { status: 303, headers: { Location: '/ta-demo/', 'Set-Cookie': await atapCookie(env, { name, org, email, id }) } });
 }
 
